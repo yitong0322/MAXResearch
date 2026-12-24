@@ -1,0 +1,94 @@
+/* Reading components (FoldBox text, InfoTip, toolbars). Colors / sizes / motion from smartkit-tokens.css. */
+.mx-wikilink {
+  display: inline-block;
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: var(--sk-radius-pill);
+  background: var(--sk-purple-surface);
+  color: var(--sk-purple-text);
+  font-weight: var(--sk-weight-tag);
+  font-size: 0.92em;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+/* Sentence with its ✦ assist mark: the mark shows on hover (always on touch), above the end of the sentence. There it
+   takes no room between the words, and is not in the way when one selects the next ones. */
+.mx-sentence { border-radius: var(--mx-radius-inline); transition: background var(--sk-duration-in-page) var(--sk-ease); }
+/* one sentence in two languages: as clear on a dark ground as on a light one */
+.mx-sentence[data-sync="on"] { background: color-mix(in srgb, var(--sk-blue-solid) 24%, transparent); }
+.mx-assist-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  top: -11px;
+  width: 16px;
+  height: 16px;
+  margin: 0 -16px 0 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--sk-radius-pill);
+  background: var(--sk-card);
+  box-shadow: 0 0 0 0.5px var(--sk-border);
+  color: var(--sk-purple-solid);
+  font-size: var(--sk-font-mini);
+  line-height: 1;
+  vertical-align: 1px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sk-duration-press) var(--sk-ease), background var(--sk-duration-press) var(--sk-ease);
+}
+.mx-sentence:hover .mx-assist-mark, .mx-assist-mark:focus-visible, .mx-assist-mark[aria-expanded="true"] { opacity: 1; pointer-events: auto; }
+.mx-assist-mark:hover { background: var(--sk-purple-surface); }
+@media (hover: none) { .mx-assist-mark { opacity: 0.6; pointer-events: auto; } }
+
+/* Domain terms: first occurrence carries a micro-note capsule; later ones only a faint underline. */
+.mx-term { cursor: pointer; border-bottom: 1px dotted var(--sk-ink3); }
+.mx-term:hover { border-bottom-color: var(--sk-blue-solid); }
+.mx-term-note {
+  display: inline;
+  margin: 0 3px;
+  padding: 1px 7px;
+  border: none;
+  border-radius: var(--sk-radius-pill);
+  background: var(--sk-teal-surface);
+  color: var(--sk-teal-text);
+  font-family: inherit;
+  font-size: var(--sk-font-mini);
+  font-weight: var(--sk-weight-mini);
+  line-height: 1.9;
+  vertical-align: 1px;
+  white-space: normal;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mx-citation {
+  color: var(--sk-blue-text);
+  cursor: pointer;
+  border-radius: var(--mx-radius-inline);
+  font-weight: var(--sk-weight-tag);
+}
+.mx-citation:hover { background: var(--sk-blue-surface); }
+
+.mx-page-badge { flex: none; height: 18px; padding: 0 7px; border: none; border-radius: var(--sk-radius-pill); background: var(--sk-blue-surface); color: var(--sk-blue-text); font-family: inherit; font-size: var(--sk-font-mini); font-weight: var(--sk-weight-mini); font-variant-numeric: tabular-nums; line-height: 18px; white-space: nowrap; cursor: pointer; }
+
+@keyframes mx-pop-in {
+  from { transform: translateY(-4px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.mx-pop-in { animation: mx-pop-in var(--sk-duration-in-page) var(--sk-ease) both; }
+
+@keyframes mx-shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+.mx-shimmer { animation: mx-shimmer 1.4s var(--sk-ease) infinite; }

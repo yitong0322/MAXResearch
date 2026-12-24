@@ -1,0 +1,18 @@
+/* The amount of text, at the end of the view bar; the page counter. */
+.mx-level { position: relative; display: flex; align-items: center; padding-left: 8px; }
+.mx-level::before { content: ""; width: 1px; height: 20px; margin-right: 6px; background: var(--sk-border); }
+/* as wide as with its longest name, so that the bar stays where it is */
+.mx-level-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: calc(4.8em + 63px); height: 100%; padding: 0 12px 0 10px; border: none; border-radius: var(--sk-radius-pill); background: transparent; color: var(--sk-ink2); font-family: inherit; font-size: var(--sk-font-caption); white-space: nowrap; cursor: pointer; }
+.mx-level-button:hover { background: rgb(var(--sk-shadow-rgb) / 0.08); }
+.mx-level-button[aria-expanded="true"] { background: var(--sk-nav-pill); color: var(--sk-nav-tab-on); }
+.mx-tidy-button { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 12px 0 10px; border: none; border-radius: var(--sk-radius-pill); background: transparent; color: var(--sk-ink2); font-family: inherit; font-size: var(--sk-font-caption); white-space: nowrap; cursor: pointer; }
+.mx-tidy-button:hover { background: rgb(var(--sk-shadow-rgb) / 0.08); }
+.mx-level-menu { position: absolute; right: -4px; bottom: calc(100% + 14px); width: 150px; padding: 6px; display: flex; flex-direction: column; }
+.mx-level-menu > button { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 12px; border: none; border-radius: var(--sk-radius-list-icon); background: transparent; color: var(--sk-ink); font-family: inherit; font-size: var(--sk-font-caption); cursor: pointer; outline: none; }
+.mx-level-menu > button:hover, .mx-level-menu > button:focus { background: rgb(var(--sk-shadow-rgb) / 0.1); }
+.mx-level-menu > button[aria-checked="true"] { background: var(--sk-blue-surface); color: var(--sk-blue-text); font-weight: var(--sk-weight-tag); }
+.mx-counter { font-variant-numeric: tabular-nums; }
+.mx-counter > span { color: var(--sk-ink2); }
+.mx-counter-form { display: flex; align-items: center; gap: 5px; height: var(--sk-pills-height); padding: 0 16px; box-sizing: border-box; color: var(--sk-ink2); font-size: var(--sk-font-caption); }
+.mx-counter-form > input { width: 44px; padding: 3px 6px; border: 0.5px solid var(--sk-border); border-radius: var(--sk-radius-list-icon); background: var(--sk-page); color: var(--sk-ink); font: inherit; text-align: right; outline: none; }
+.mx-counter-form > input:focus { border-color: var(--sk-primary-solid); }

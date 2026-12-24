@@ -1,0 +1,120 @@
+/* What stands with the cards: notes, questions, interactive demos, figures, cited papers; and how they look opened. */
+.mx-block {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: var(--sk-radius-input);
+  background: var(--sk-card);
+  box-shadow: var(--sk-shadow-list);
+  color: var(--sk-ink);
+  font-size: var(--sk-font-caption);
+  line-height: 20px;
+  text-align: left;
+  transition: box-shadow var(--sk-duration-press) var(--sk-ease);
+}
+/* one points at the words it is about, or at it: both show which belongs to which */
+.mx-block[data-lit="true"] { box-shadow: 0 0 0 1.5px var(--mx-lit), var(--sk-shadow-list); }
+.mx-block[data-selected="true"] { box-shadow: 0 0 0 2px var(--sk-primary-solid), var(--sk-shadow-card); }
+.mx-block-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 16px; font-size: var(--sk-font-tag); line-height: 16px; font-weight: var(--sk-weight-tag); }
+.mx-block-head > * { flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-block-tag { padding: 0 7px; border-radius: var(--sk-radius-pill); font-size: var(--sk-font-mini); font-weight: var(--sk-weight-mini); line-height: 16px; }
+.mx-block-action { margin: -3px -6px -3px auto; padding: 3px 8px; border: none; border-radius: var(--sk-radius-pill); background: transparent; color: var(--sk-ink2); font: inherit; cursor: pointer; }
+.mx-block-action:hover { background: rgb(var(--sk-shadow-rgb) / 0.1); color: var(--sk-ink); }
+.mx-block-text { min-height: 20px; }
+.mx-block [data-readable="true"] { user-select: text; -webkit-user-select: text; cursor: text; }
+
+.mx-growing { display: grid; }
+.mx-growing::after { content: attr(data-text); white-space: pre-wrap; overflow-wrap: anywhere; visibility: hidden; }
+.mx-growing::after,
+.mx-growing > textarea { grid-area: 1 / 1; box-sizing: border-box; min-width: 0; padding: 0; border: none; font: inherit; }
+.mx-growing > textarea { width: 100%; height: 100%; min-height: 60px; resize: none; overflow: hidden; outline: none; background: transparent; color: inherit; }
+.mx-composer .mx-growing > textarea { min-height: 0; }
+
+.mx-quote { padding: 2px 0 2px 10px; border: none; border-left: 2px solid; background: none; color: var(--sk-ink2); font: inherit; text-align: left; cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.mx-thread { display: flex; flex-direction: column; gap: 6px; }
+.mx-thread:empty { display: none; }
+.mx-question { margin: 0; font-weight: var(--sk-weight-tag); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mx-answer { white-space: pre-wrap; }
+.mx-answer > .mx-markdown { white-space: normal; }
+.mx-answer[data-cut="true"] { overflow: hidden; }
+.mx-more { align-self: flex-start; padding: 0; border: none; background: none; color: var(--sk-primary); font: inherit; cursor: pointer; }
+.mx-quiet { color: var(--sk-ink2); }
+.mx-error { color: var(--sk-danger); font-size: var(--sk-font-tag); overflow-wrap: anywhere; }
+.mx-composer { display: flex; align-items: flex-end; gap: 6px; }
+.mx-composer .mx-growing { flex: 1; min-width: 0; padding: 5px 10px; border-radius: var(--sk-radius-list-icon); background: var(--sk-page); border: 0.5px solid var(--sk-border); }
+.mx-send { flex: none; height: 31px; padding: 0 12px; border: none; border-radius: var(--sk-radius-list-icon); background: var(--sk-primary-fill); color: var(--sk-on-primary-fill); font: inherit; font-size: var(--sk-font-tag); font-weight: var(--sk-weight-tag); cursor: pointer; }
+.mx-send:disabled { background: var(--sk-disabled); color: var(--sk-on-disabled); cursor: default; }
+
+.mx-summary { margin: 0; padding: 4px 10px; border-radius: var(--mx-radius-inline); background: var(--sk-pink-surface); color: var(--sk-ink); }
+
+/* A tile that opens large: an interactive demo, a cited paper. */
+.mx-tile { width: 100%; flex-direction: row; align-items: center; gap: 10px; border: none; font-family: inherit; cursor: pointer; }
+.mx-tile-sign { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--sk-radius-list-icon); }
+.mx-tile-words { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mx-tile-words > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-tile-words > strong { font-weight: var(--sk-weight-tag); }
+.mx-tile-words > span { color: var(--sk-ink2); font-size: var(--sk-font-tag); line-height: 16px; }
+
+.mx-cited { width: 100%; border: none; font-family: inherit; cursor: pointer; }
+.mx-cited > strong { font-weight: var(--sk-weight-tag); }
+.mx-cited > :not(.mx-block-head) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.mx-cited > .mx-quiet { -webkit-line-clamp: 1; font-size: var(--sk-font-tag); line-height: 16px; }
+
+/* A figure: its picture, or as much of its table as there is room for. */
+.mx-picture { display: flex; align-items: center; justify-content: center; width: 100%; height: 132px; padding: 0; border: none; border-radius: var(--mx-radius-inline); background: var(--sk-page); box-shadow: 0 0 0 0.5px var(--sk-border); color: var(--sk-ink2); font: inherit; overflow: hidden; cursor: pointer; }
+.mx-picture[data-empty="true"] { height: 32px; font-size: var(--sk-font-tag); }
+.mx-picture > img { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--mx-paper); }
+.mx-picture > .mx-table { align-self: flex-start; color: var(--sk-ink); font-size: var(--sk-font-tag); }
+.mx-picture > .mx-table :is(th, td) { padding: 3px 8px; }
+.mx-table { width: 100%; border-collapse: collapse; font-size: var(--sk-font-caption); font-variant-numeric: tabular-nums; line-height: 1.4; }
+.mx-table :is(th, td) { padding: 6px 10px; border-bottom: 0.5px solid var(--sk-border); text-align: left; white-space: nowrap; }
+.mx-table th { color: var(--sk-ink2); font-weight: var(--sk-weight-tag); }
+
+/* ---- opened over the canvas */
+.mx-open { display: flex; flex-direction: column; gap: 14px; color: var(--sk-ink); font-size: var(--sk-font-body); line-height: var(--sk-line-body); }
+.mx-open p { margin: 0; }
+.mx-open h3 { margin: 0 0 6px; color: var(--sk-ink2); font-size: var(--sk-font-caption); font-weight: var(--sk-weight-tag); line-height: 18px; }
+.mx-open-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.mx-open-head:empty { display: none; }
+.mx-open-picture { display: block; max-width: 100%; max-height: 60vh; margin: 0 auto; border-radius: var(--mx-radius-inline); background: var(--mx-paper); }
+.mx-open-table { max-height: 50vh; overflow: auto; border-radius: var(--mx-radius-inline); box-shadow: 0 0 0 0.5px var(--sk-border); }
+.mx-open-missing { padding: 24px; border-radius: var(--mx-radius-inline); background: var(--sk-page); color: var(--sk-ink2); text-align: center; }
+.mx-open-takeaway { display: flex; align-items: flex-start; gap: 16px; }
+.mx-open-takeaway > p { flex: 1; min-width: 0; font-weight: var(--sk-weight-tag); }
+.mx-open-foot { display: flex; align-items: center; gap: 16px; }
+.mx-open-foot a { display: inline-flex; align-items: center; gap: 4px; color: var(--sk-primary); font-size: var(--sk-font-caption); text-decoration: none; }
+.mx-open-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* words of the paper one can mark */
+.mx-passage { position: relative; user-select: text; -webkit-user-select: text; cursor: text; }
+.mx-passage [data-marks] { cursor: pointer; }
+.mx-passage :is(p, div)[data-paragraph-index] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mx-passage [data-kind="heading"] { font-weight: var(--sk-weight-tag); }
+.mx-passage [data-kind="equation"] { overflow-x: auto; overflow-y: hidden; }
+.mx-caption { max-width: 720px; color: var(--sk-ink2); font-size: var(--sk-font-caption); }
+.mx-paragraph { display: grid; grid-template-columns: minmax(0, 1fr) 64px; column-gap: 12px; margin-bottom: 14px; }
+.mx-paragraph:last-of-type { margin-bottom: 0; }
+.mx-paragraph > .mx-annotation { grid-column: 1; }
+.mx-paragraph-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-top: 3px; }
+.mx-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 6px 24px; }
+.mx-compare > [data-zh-paragraph] { color: var(--sk-ink2); }
+
+.mx-annotation { box-shadow: 0 0 0 1px transparent; transition: box-shadow var(--sk-duration-press) var(--sk-ease); display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; padding: 5px 10px; border-radius: var(--mx-radius-inline); color: var(--sk-ink); font-size: var(--sk-font-caption); line-height: 20px; }
+.mx-annotation[data-lit="true"] { box-shadow: 0 0 0 1px var(--mx-lit); }
+.mx-annotation > svg { flex: none; margin-top: 3.5px; color: var(--mx-tone-text); }
+.mx-annotation > div { flex: 1; min-width: 0; }
+.mx-annotation .mx-growing > textarea { min-height: 20px; }
+.mx-annotation > button { flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: none; border-radius: var(--sk-radius-pill); background: none; color: var(--sk-ink2); cursor: pointer; }
+.mx-annotation > button:hover { background: rgb(var(--sk-shadow-rgb) / 0.1); }
+
+/* what a figure is evidence for */
+.mx-evidence { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--sk-font-caption); }
+.mx-evidence > div { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; max-width: 100%; padding: 0 4px 0 10px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--sk-radius-pill); }
+.mx-evidence > div > :is(select, button) { padding: 0; border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
+.mx-evidence > div > select { font-weight: var(--sk-weight-tag); }
+.mx-evidence > div > button[title="去这张卡片"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-evidence > div > button:last-child { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: var(--sk-radius-pill); }
+.mx-evidence > div > button:last-child:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.mx-evidence > select { height: 32px; max-width: 100%; padding: 0 10px; border: 0.5px solid var(--sk-border); border-radius: var(--sk-radius-input); background: var(--sk-page); color: var(--sk-ink); font: inherit; }

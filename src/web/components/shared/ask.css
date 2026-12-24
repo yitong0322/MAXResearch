@@ -1,0 +1,111 @@
+/* 问 AI: an answer sentence by sentence, each with the pages it comes from; apart, what the paper does not say. */
+.mx-ask-answer { display: flex; flex-direction: column; gap: 10px; font-size: var(--sk-font-caption); line-height: 20px; color: var(--sk-ink); }
+.mx-ask-said { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mx-ask-said > li { overflow-wrap: anywhere; }
+/* a page a sentence comes from: in the colour of 出处 (连线) */
+.mx-ask-source { display: inline-block; margin-left: 4px; padding: 0 6px; border: none; border-radius: var(--sk-radius-pill); background: var(--sk-teal-surface); color: var(--sk-teal-text); font-family: inherit; font-size: var(--sk-font-mini); font-weight: var(--sk-weight-mini); line-height: 18px; vertical-align: 1px; white-space: nowrap; cursor: pointer; }
+.mx-ask-source:hover { box-shadow: inset 0 0 0 1px var(--sk-teal-solid); }
+.mx-ask-source:focus-visible { outline: 1.5px solid var(--sk-teal-solid); outline-offset: 1px; }
+.mx-ask-outside { padding: 8px 10px; border-radius: var(--sk-radius-input); background: var(--sk-fill); color: var(--sk-ink2); }
+.mx-ask-outside-head { margin-bottom: 2px; font-size: var(--sk-font-tag); font-weight: var(--sk-weight-tag); line-height: 18px; color: var(--sk-ink2); }
+.mx-ask-outside > ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mx-ask-outside li { overflow-wrap: anywhere; }
+
+/* the chat on the right (问 AI, ChatSidebar): the questions as soft bubbles on the right, the replies full width under
+   them, a row of small icon buttons under each reply; one turn after another with room between, no lines. */
+.mx-ask-thread { display: flex; flex-direction: column; gap: 16px; }
+.mx-ask-turn { display: flex; flex-direction: column; gap: 12px; }
+/* the last question can always come to the top of the chat, its answer coming in under it (ChatSidebar) */
+.mx-ask-scroll { container-type: size; }
+.mx-ask-turn:last-child { min-height: 100cqh; }
+.mx-ask-asked { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-left: 32px; }
+.mx-ask-question { margin: 0; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: var(--sk-radius-info); background: var(--sk-blue-surface); color: var(--sk-ink); font-size: var(--sk-font-caption); line-height: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* the part asked about: as wide as its name, up to the row; a longer name is cut short, whole on hover */
+.mx-ask-scope { flex: 0 1 auto; min-width: 0; padding: 0 8px; border-radius: var(--sk-radius-pill); background: var(--sk-blue-surface); color: var(--sk-blue-text); font-size: var(--sk-font-mini); font-weight: var(--sk-weight-mini); line-height: 18px; white-space: nowrap; max-width: 50%; overflow: hidden; text-overflow: ellipsis; }
+.mx-ask-asked > .mx-ask-scope { max-width: 100%; }
+/* under a reply: small icon buttons, their names on hover; the model that answered at the end. Quiet until the turn is
+   pointed at or has the keyboard; always there under the last one. */
+.mx-ask-actions { display: flex; align-items: center; gap: 4px; margin-top: -4px; transition: opacity var(--sk-duration-press) var(--sk-ease); }
+.mx-ask-turn:not(:last-child) .mx-ask-actions { opacity: 0; }
+.mx-ask-turn:hover .mx-ask-actions, .mx-ask-turn:focus-within .mx-ask-actions { opacity: 1; }
+.mx-ask-act { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: var(--sk-radius-list-icon); background: transparent; color: var(--sk-ink3); cursor: pointer; }
+.mx-ask-act:hover { background: var(--sk-fill); color: var(--sk-ink); }
+.mx-ask-act[data-on="true"] { color: var(--sk-primary); }
+.mx-ask-act:disabled { cursor: default; background: transparent; }
+.mx-ask-act:focus-visible { outline: 1.5px solid var(--sk-primary-solid); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .mx-ask-actions { transition: none; } }
+/* an empty conversation: a few things to start with, down by the line they fill */
+.mx-chat-empty { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 8px; height: 100%; }
+.mx-chat-example { max-width: 100%; padding: 6px 12px; border: 0.5px solid var(--sk-border); border-radius: var(--sk-radius-pill); background: var(--sk-card); color: var(--sk-ink2); font: inherit; font-size: var(--sk-font-caption); line-height: 20px; text-align: left; cursor: pointer; }
+.mx-chat-example:hover { background: var(--sk-fill); color: var(--sk-ink); }
+.mx-chat-example:focus-visible { outline: 1.5px solid var(--sk-primary-solid); outline-offset: 1px; }
+/* the header: which conversation is open, a menu of the others */
+.mx-chat-thread { flex: 0 1 auto; min-width: 0; height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; margin-left: -6px; border: none; border-radius: var(--sk-radius-list-icon); background: transparent; color: var(--sk-ink); font: inherit; font-size: var(--sk-font-tag); font-weight: var(--sk-weight-tag); cursor: pointer; }
+.mx-chat-thread:hover, .mx-chat-thread[aria-expanded="true"] { background: rgb(var(--sk-shadow-rgb) / 0.1); }
+.mx-chat-thread:focus-visible { outline: 1.5px solid var(--sk-primary-solid); outline-offset: 1px; }
+.mx-chat-thread-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-chat-thread-name { flex: 1 1 0; width: 0; min-width: 0; height: 28px; box-sizing: border-box; padding: 0 8px; border: 0.5px solid var(--sk-primary-solid); border-radius: var(--sk-radius-list-icon); background: var(--sk-page); color: var(--sk-ink); font: inherit; font-size: var(--sk-font-tag); font-weight: var(--sk-weight-tag); outline: none; }
+/* the composer: one rounded field holding the files to send, the text, and a row of tools under it */
+.mx-chat-composer { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 6px; border: 0.5px solid var(--sk-border); border-radius: var(--sk-radius-info); background: var(--sk-page); cursor: text; transition: border-color var(--sk-duration-press) var(--sk-ease); }
+.mx-chat-composer:focus-within { border-color: var(--sk-primary-solid); }
+.mx-chat-composer > .mx-chat-files { padding: 4px 4px 0; }
+.mx-chat-composer .mx-growing { max-height: 120px; overflow-y: auto; padding: 0 4px; font-size: var(--sk-font-caption); line-height: 20px; }
+.mx-chat-composer .mx-growing > textarea { min-height: 20px; }
+.mx-chat-composer .mx-growing > textarea::placeholder { color: var(--sk-ink3); }
+.mx-chat-tools { display: flex; align-items: center; gap: 4px; cursor: default; }
+.mx-chat-tools .lib-icon-button { flex: none; }
+.mx-chat-send { flex: none; margin-left: auto; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: var(--sk-radius-pill); background: var(--sk-primary-fill); color: var(--sk-on-primary-fill); cursor: pointer; }
+.mx-chat-send:disabled { background: var(--sk-disabled); color: var(--sk-on-disabled); cursor: default; }
+.mx-chat-send:focus-visible { outline: 1.5px solid var(--sk-primary-solid); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mx-chat-composer { transition: none; } }
+
+/* the words of a page in the drawer of the original are only looked for there, to light some up: not to be selected */
+.mx-drawer-page [data-words], .mx-drawer-page [data-words] * { pointer-events: none !important; -webkit-user-select: none !important; user-select: none !important; }
+
+/* the chat on the right: what a message changed on the canvas (ChatSidebar) */
+.mx-chat-reply { margin: 0; font-size: var(--sk-font-caption); line-height: 20px; color: var(--sk-ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+/* what a message changed: a small card, how many changes and 撤销 on its first row, then a line for each change with the
+   mark of its kind; a line leads to what it changed */
+.mx-chat-edit { display: flex; flex-direction: column; padding: 4px; border: 0.5px solid var(--sk-border); border-radius: var(--sk-radius-input); background: var(--sk-card); }
+.mx-chat-edit-head { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 8px; color: var(--sk-ink2); font-size: var(--sk-font-tag); font-weight: var(--sk-weight-tag); }
+.mx-chat-edit-head > .mx-text-button { margin: -2px -4px -2px auto; font-size: var(--sk-font-tag); }
+.mx-chat-edit-head > .mx-chat-done { margin-left: auto; font-size: var(--sk-font-tag); }
+.mx-chat-changes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.mx-chat-change { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; box-sizing: border-box; padding: 4px 8px; border: none; border-radius: var(--sk-radius-list-icon); background: none; color: var(--sk-ink); font-family: inherit; font-size: var(--sk-font-caption); line-height: 20px; text-align: left; }
+.mx-chat-change > svg { flex: none; color: var(--sk-ink3); }
+.mx-chat-change-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+span.mx-chat-change { color: var(--sk-ink2); } /* gone from the canvas, or taken back: nothing to lead to */
+button.mx-chat-change { cursor: pointer; }
+button.mx-chat-change:hover { background: var(--sk-blue-surface); color: var(--sk-blue-text); }
+button.mx-chat-change:hover > svg { color: inherit; }
+button.mx-chat-change:focus-visible { outline: 1.5px solid var(--sk-primary-solid); outline-offset: -1px; }
+.mx-chat-changes[data-undone="true"] .mx-chat-change { color: var(--sk-ink3); }
+.mx-chat-changes[data-undone="true"] .mx-chat-change-text { text-decoration: line-through; }
+.mx-chat-refused { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; color: var(--sk-ink3); font-size: var(--sk-font-mini); line-height: 18px; }
+.mx-chat-done { color: var(--sk-ink3); font-size: var(--sk-font-mini); line-height: 18px; }
+.mx-chat-picked { align-self: flex-start; max-width: 100%; padding: 0 8px; border-radius: var(--sk-radius-pill); background: var(--sk-blue-surface); color: var(--sk-blue-text); font-size: var(--sk-font-mini); font-weight: var(--sk-weight-mini); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the chat's model, in the composer's row of tools (ChatModelPicker): what answers in short, a menu of the same choices as the settings */
+.mx-chat-model { flex: 0 1 auto; min-width: 0; height: 28px; display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: none; border-radius: var(--sk-radius-list-icon); background: transparent; color: var(--sk-ink2); font: inherit; font-size: var(--sk-font-mini); font-weight: var(--sk-weight-mini); cursor: pointer; }
+.mx-chat-model:hover, .mx-chat-model[aria-expanded="true"] { color: var(--sk-ink); background: rgb(var(--sk-shadow-rgb) / 0.1); }
+.mx-chat-model:focus-visible { outline: 1.5px solid var(--sk-primary-solid); outline-offset: 1px; }
+.mx-chat-model-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* who wrote a reply, after its buttons */
+.mx-chat-by { margin-left: auto; padding-left: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sk-ink3); font-size: var(--sk-font-mini); line-height: 18px; }
+
+/* files sent with a message: above the line before it goes, under the question after */
+.mx-chat-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mx-chat-file { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 28px; padding: 0 6px; border-radius: var(--sk-radius-list-icon); background: var(--sk-fill); color: var(--sk-ink); font-size: var(--sk-font-mini); line-height: 18px; }
+.mx-chat-file:has(img) { padding: 0; background: none; }
+.mx-chat-file img { display: block; width: 48px; height: 48px; object-fit: cover; border-radius: var(--sk-radius-list-icon); border: 0.5px solid var(--sk-border); }
+.mx-chat-file[data-state="uploading"] img { opacity: 0.5; }
+.mx-chat-file[data-state="failed"] { color: var(--sk-danger); }
+.mx-chat-file-name { min-width: 0; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-chat-file-link { display: inline-flex; align-items: center; gap: 4px; min-width: 0; color: inherit; text-decoration: none; }
+.mx-chat-file-remove { flex: none; display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border: none; border-radius: var(--sk-radius-pill); background: var(--sk-ink3); color: var(--sk-card); cursor: pointer; }
+.mx-chat-file:has(img) .mx-chat-file-remove { position: absolute; top: -5px; right: -5px; }
+.mx-chat-file .mx-spin { flex: none; }
+.mx-ask-asked > .mx-chat-files { justify-content: flex-end; }
+
+.mx-chat-model:disabled, .mx-chat-model:disabled:hover { cursor: default; color: var(--sk-ink3); background: transparent; }
+.mx-chat-head > .lib-icon-button { flex: none; }

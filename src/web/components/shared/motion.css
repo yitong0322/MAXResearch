@@ -1,0 +1,6 @@
+/* Shared entrance motions (SmartMotion curve and durations from smartkit-tokens.css). */
+@keyframes mx-slide-in-right {
+  from { transform: translateX(calc(100% + 24px)); opacity: 0.6; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.mx-slide-in-right { animation: mx-slide-in-right var(--sk-duration-panel) var(--sk-ease) both; }

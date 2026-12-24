@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Lagrange Multipliers Explained</title></head>
+<body>
+  <header><nav class="site-nav"><a href="/">Home</a> | <a href="/blog">Blog</a> | <a href="/about">About us</a> | <a href="/login">Login</a></nav></header>
+  <aside class="sidebar"><h3>Trending</h3><ul><li><a href="/x">Ten tricks for faster laptops</a></li><li><a href="/y">Subscribe to our newsletter</a></li></ul></aside>
+  <main>
+    <article>
+      <h1>Lagrange Multipliers Explained</h1>
+      <p>Constrained optimization asks for the minimum of a function f(x) while the variables must stay on a surface defined by g(x) = 0. This situation appears everywhere in physics, economics and machine learning, so it is worth understanding the geometry behind it.</p>
+      <h2>The geometric picture</h2>
+      <p>At the optimum, the level set of f just touches the constraint surface. Touching means the two surfaces share a tangent plane, which in turn means that the gradient of f is parallel to the gradient of g at that point.</p>
+      <p>Writing this parallel condition as an equation gives grad f = lambda grad g, where lambda is the Lagrange multiplier. Together with the constraint itself, this yields as many equations as unknowns.</p>
+      <h2>A worked example</h2>
+      <p>Minimize x squared plus y squared subject to x plus y equal to one. The gradients are (2x, 2y) and (1, 1), so 2x = lambda and 2y = lambda, which forces x = y = one half. The minimum distance squared is therefore one half.</p>
+    </article>
+  </main>
+  <footer><p>Copyright 2026 Example Media. All rights reserved. Privacy policy. Cookie settings.</p></footer>
+</body>
+</html>

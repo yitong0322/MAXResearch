@@ -1,0 +1,34 @@
+/* Workbench panel motion. Durations / easing only from smartkit-tokens.css. */
+@keyframes mx-pop-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.mx-pop-in { animation: mx-pop-in var(--sk-duration-press) var(--sk-ease) both; }
+
+@keyframes mx-spin { to { transform: rotate(360deg); } }
+.mx-spin { animation: mx-spin calc(var(--sk-duration-panel) * 2) linear infinite; }
+
+.mx-scroll-fade { scrollbar-width: thin; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-pop-in, .mx-spin { animation: none; }
+}
+
+/* A choice among several that can be on together. */
+.mx-chip { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border: none; border-radius: var(--sk-radius-pill); background: var(--sk-fill); color: var(--sk-ink); font-family: inherit; font-size: var(--sk-font-caption); cursor: pointer; }
+.mx-chip[aria-pressed="true"] { background: var(--sk-blue-surface); color: var(--sk-blue-text); font-weight: var(--sk-weight-tag); }
+.mx-text-button { padding: 2px 4px; margin: -2px -4px; border: none; border-radius: var(--sk-radius-list-icon); background: none; color: var(--sk-primary); font-family: inherit; white-space: nowrap; cursor: pointer; }
+.mx-text-button:hover { text-decoration: underline; }
+.mx-text-button:focus-visible, .mx-chip:focus-visible { outline: 1.5px solid var(--sk-primary-solid); outline-offset: 1px; }
+
+/* The knowledge framework: the section the window is on is lit, and can be looked at alone. */
+.mx-tree-row { gap: 6px; padding-right: 8px; }
+.mx-tree-row[data-strong="true"] { font-weight: var(--sk-weight-tag); }
+.mx-tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sk-font-caption); }
+.mx-tree-fold { flex: none; width: 14px; align-self: stretch; display: inline-grid; place-items: center; color: var(--sk-ink3); }
+.mx-only { flex: none; padding: 0 6px; border: none; border-radius: var(--sk-radius-pill); background: transparent; color: inherit; font-family: inherit; font-size: var(--sk-font-mini); font-weight: var(--sk-weight-mini); line-height: 20px; cursor: pointer; }
+.mx-only:hover { background: rgb(var(--sk-shadow-rgb) / 0.12); }
+.mx-only-now { display: flex; align-items: center; gap: 6px; margin: 0 8px 8px; padding: 5px 6px 5px 10px; border-radius: var(--sk-radius-list-icon); background: var(--sk-blue-surface); color: var(--sk-blue-text); font-size: var(--sk-font-tag); }
+.mx-only-now > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-only-now > button { flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: none; border-radius: var(--sk-radius-pill); background: transparent; color: inherit; cursor: pointer; }
+.mx-only-now > button:hover { background: rgb(var(--sk-shadow-rgb) / 0.12); }

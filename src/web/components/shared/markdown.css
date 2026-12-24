@@ -1,0 +1,31 @@
+/* Markdown content inside boxes. Sizes and colors come from smartkit-tokens.css. */
+.mx-markdown { overflow-wrap: anywhere; }
+.mx-markdown > :first-child { margin-top: 0; }
+.mx-markdown > :last-child { margin-bottom: 0; }
+.mx-markdown p { margin: 0 0 6px; }
+.mx-markdown h1, .mx-markdown h2, .mx-markdown h3 {
+  font-size: var(--sk-font-body);
+  font-weight: var(--sk-weight-tag);
+  margin: 8px 0 4px;
+}
+.mx-markdown h1 { font-size: var(--sk-font-number); font-weight: var(--sk-weight-number); }
+.mx-markdown ul, .mx-markdown ol { margin: 0 0 6px; padding-left: 20px; }
+/* Tailwind takes the marks of all lists away */
+.mx-markdown ul { list-style: disc; }
+.mx-markdown ol { list-style: decimal; }
+.mx-markdown li::marker { color: var(--sk-ink3); }
+.mx-markdown li:has(> input[type="checkbox"]) { list-style: none; margin-left: -20px; }
+.mx-markdown input[type="checkbox"] { accent-color: var(--sk-primary-solid); cursor: pointer; margin: 0 6px 0 0; vertical-align: -1px; }
+.mx-markdown code {
+  font-family: var(--sk-font-mono);
+  font-size: var(--sk-font-caption);
+  background: var(--sk-fill);
+  border-radius: var(--sk-radius-list-icon);
+  padding: 1px 5px;
+}
+.mx-markdown pre { background: var(--sk-fill); border-radius: var(--sk-radius-input); padding: 8px 10px; overflow: auto; }
+.mx-markdown pre code { background: none; padding: 0; }
+.mx-markdown a { color: var(--sk-primary); }
+.mx-markdown blockquote { margin: 0 0 6px; padding-left: 10px; border-left: 2px solid var(--sk-border); color: var(--sk-ink2); }
+.mx-markdown img { max-width: 100%; border-radius: var(--sk-radius-input); }
+.mx-markdown .mx-math-block { overflow-x: auto; margin: 4px 0 6px; }

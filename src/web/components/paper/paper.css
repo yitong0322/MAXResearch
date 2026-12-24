@@ -1,0 +1,305 @@
+/* The paper on the canvas: pages, cards, boxes, names, and the lines between them. */
+.mx-canvas { position: relative; width: 100%; height: 100%; background: var(--sk-page); outline: none; }
+.mx-canvas .react-flow { opacity: 0; }
+.mx-canvas[data-placed="true"] .react-flow { opacity: 1; transition: opacity var(--sk-duration-in-page) var(--sk-ease); }
+.mx-canvas .react-flow__node { cursor: default; outline: none; }
+.mx-canvas .react-flow__node:focus-visible:not(:has([data-picked="true"], [data-selected="true"])) > .mx-piece { outline: 2px solid var(--sk-primary-solid); outline-offset: 3px; border-radius: var(--sk-radius-info); }
+/* the pages go under the row of buttons */
+.mx-strip { position: absolute; inset: 0 0 auto; height: 76px; z-index: 5; background: var(--sk-page); pointer-events: none; }
+.mx-piece { position: relative; width: 100%; height: 100%; color: var(--sk-ink); font-size: var(--sk-font-caption); line-height: 20px; }
+.mx-piece button { font-family: inherit; }
+.mx-piece .mx-markdown > :first-child { margin-top: 0; }
+.mx-piece .mx-markdown > :last-child { margin-bottom: 0; }
+
+.mx-range { flex: none; color: var(--sk-ink2); font-size: var(--sk-font-tag); font-weight: var(--sk-weight-caption); line-height: 18px; white-space: nowrap; }
+.mx-dot { flex: none; width: 8px; height: 8px; border-radius: var(--sk-radius-pill); background: var(--mx-tone); }
+.mx-chevron { flex: none; color: var(--sk-ink2); transform: rotate(-90deg); transition: transform var(--sk-duration-press) var(--sk-ease); }
+[aria-expanded="true"] > .mx-chevron { transform: none; }
+/* opens one piece in its place; on cards and names it shows itself only under the pointer, so that it is not a switch on
+   every one of them */
+.mx-fold { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin: -1px -6px -1px 0; padding: 0; border: none; border-radius: var(--sk-radius-pill); background: transparent; cursor: pointer; opacity: 0; }
+:hover > * > .mx-fold, :hover > .mx-fold, .mx-fold:focus-visible, .mx-fold[aria-expanded="true"] { opacity: 1; }
+.mx-fold:hover { background: rgb(var(--sk-shadow-rgb) / 0.1); }
+.mx-gist .mx-fold { opacity: 1; }
+
+/* ---- the original */
+.mx-page { border-radius: var(--sk-radius-list-icon); background: var(--sk-card); box-shadow: var(--sk-shadow-list), 0 0 0 0.5px var(--sk-border); overflow: hidden; }
+.mx-page-no { position: absolute; left: 10px; top: 10px; padding: 1px 8px; border-radius: var(--sk-radius-pill); background: var(--sk-card); color: var(--sk-ink2); box-shadow: 0 0 0 0.5px var(--sk-border); font-size: var(--sk-font-mini); font-weight: var(--sk-weight-tag); line-height: 16px; pointer-events: none; }
+.mx-original { box-sizing: border-box; padding: 20px 24px; border-radius: var(--sk-radius-input); background: var(--sk-card); box-shadow: var(--sk-shadow-list); font-size: var(--sk-font-body); line-height: var(--sk-line-body); }
+.mx-original p { margin: 0 0 0.8em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mx-original p:last-child { margin: 0; }
+.mx-original [data-kind="heading"] { font-weight: var(--sk-weight-tag); }
+.mx-original [data-kind="equation"] { margin: 0 0 0.8em; overflow-x: auto; overflow-y: hidden; }
+/* words that are marked, here and where a card or a figure is opened large */
+:is(.mx-original, .mx-passage) [data-src-start] { border-radius: var(--mx-radius-inline); }
+:is(.mx-original, .mx-passage) ::selection { background: var(--sk-blue-mid); color: var(--sk-blue-on); }
+:is(.mx-original, .mx-passage) [data-marks] { cursor: pointer; outline: none; }
+:is(.mx-original, .mx-passage) [data-marks]:is([data-lit="true"], :focus-visible) { box-shadow: 0 0 0 1.5px var(--mx-lit); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mx-asked { text-decoration: underline dotted var(--sk-pink-solid) 2px; text-underline-offset: 3px; }
+
+/* ---- what is marked in what a card says, painted by the browser (WrittenMarks.tsx): as in the original */
+::highlight(mx-hl-gray) { background-color: var(--sk-gray-mid); color: var(--sk-gray-on); }
+::highlight(mx-hl-blue) { background-color: var(--sk-blue-mid); color: var(--sk-blue-on); }
+::highlight(mx-hl-teal) { background-color: var(--sk-teal-mid); color: var(--sk-teal-on); }
+::highlight(mx-hl-green) { background-color: var(--sk-green-mid); color: var(--sk-green-on); }
+::highlight(mx-hl-yellow) { background-color: var(--sk-yellow-mid); color: var(--sk-yellow-on); }
+::highlight(mx-hl-orange) { background-color: var(--sk-orange-mid); color: var(--sk-orange-on); }
+::highlight(mx-hl-red) { background-color: var(--sk-red-mid); color: var(--sk-red-on); }
+::highlight(mx-hl-pink) { background-color: var(--sk-pink-mid); color: var(--sk-pink-on); }
+::highlight(mx-hl-purple) { background-color: var(--sk-purple-mid); color: var(--sk-purple-on); }
+::highlight(mx-ul-yellow) { text-decoration: underline solid 2px var(--sk-yellow-text); }
+::highlight(mx-ul-blue) { text-decoration: underline solid 2px var(--sk-blue-text); }
+::highlight(mx-ul-green) { text-decoration: underline solid 2px var(--sk-green-text); }
+::highlight(mx-ul-red) { text-decoration: underline solid 2px var(--sk-red-text); }
+::highlight(mx-ul-pink) { text-decoration: underline solid 2px var(--sk-pink-text); }
+::highlight(mx-ul-purple) { text-decoration: underline solid 2px var(--sk-purple-text); }
+::highlight(mx-selected) { background-color: var(--sk-blue-mid); color: var(--sk-blue-on); }
+::highlight(mx-asked) { text-decoration: underline dotted 2px var(--sk-pink-solid); }
+
+/* ---- what is marked on a page: over its picture, as with a highlighter */
+.mx-page-marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mx-page-marks[data-over="multiply"] { mix-blend-mode: multiply; }
+.mx-page-marks[data-over="screen"] { mix-blend-mode: screen; }
+.mx-page-mark { fill: none; stroke: transparent; stroke-width: 1.5; outline: none; transition: stroke var(--sk-duration-press) var(--sk-ease); }
+.mx-page-mark:is([data-lit="true"], :focus-visible) { stroke: currentColor; }
+.mx-under-mark { fill: none; stroke-width: 2; stroke-linecap: round; }
+.mx-asked-line { fill: none; stroke: var(--sk-pink-solid); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0 4; }
+/* round a formula or a part of a figure */
+.mx-page-frame { fill: color-mix(in srgb, currentColor 9%, transparent); stroke: currentColor; stroke-width: 2; }
+.mx-page-frame[data-asked="true"] { stroke-linecap: round; stroke-dasharray: 0 4; }
+.mx-page-frame:has(+ .mx-page-mark:is([data-lit="true"], :focus-visible)) { fill: color-mix(in srgb, currentColor 18%, transparent); }
+.mx-page[data-on="mark"], .mx-page[data-on="mark"] * { cursor: pointer; }
+/* while one is going to draw one */
+.mx-framing { position: absolute; inset: 0; cursor: crosshair; touch-action: none; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--sk-primary-solid); }
+.mx-framing > span { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); padding: 3px 12px; border-radius: var(--sk-radius-pill); background: var(--sk-primary-fill); color: var(--sk-on-primary-fill); font-size: var(--sk-font-tag); font-weight: var(--sk-weight-tag); line-height: 18px; white-space: nowrap; pointer-events: none; }
+/* words one is led to */
+.mx-page-marks > .mx-flash { fill: color-mix(in srgb, var(--sk-primary-solid) 16%, transparent); stroke: var(--sk-primary-solid); stroke-width: 2.5; animation: mx-flash 1.8s var(--sk-ease) both; }
+.mx-original .mx-flash { animation: mx-flash-text 1.8s var(--sk-ease); }
+@keyframes mx-flash { 0%, 100% { opacity: 0; } 12%, 70% { opacity: 1; } }
+@keyframes mx-flash-text { 0%, 100% { box-shadow: 0 0 0 2.5px transparent; } 12%, 70% { box-shadow: 0 0 0 2.5px var(--sk-primary-solid); } }
+
+/* ---- something new for a page or in a box: the plus at its corner, and over it what can be made, the first right under
+   the pointer */
+.mx-plus { position: absolute; right: 10px; top: 10px; }
+.mx-plus-sign { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: none; border-radius: var(--sk-radius-pill); background: var(--sk-card); box-shadow: 0 0 0 0.5px var(--sk-border); color: var(--sk-ink2); cursor: pointer; }
+.mx-plus-row { position: absolute; right: -7px; top: -7px; visibility: hidden; opacity: 0; transition: opacity var(--sk-duration-press) var(--sk-ease), visibility 0s var(--sk-duration-press); }
+.mx-plus-row > .mx-actions { flex-direction: row-reverse; }
+.mx-plus:not([data-used="true"]):hover > .mx-plus-row { visibility: visible; opacity: 1; transition-delay: 0.12s; }
+.mx-plus[data-open="true"] > .mx-plus-row { visibility: visible; opacity: 1; transition-delay: 0s; }
+.react-flow__node:has(.mx-plus:hover), .react-flow__node:has(.mx-plus[data-open="true"]) { z-index: 2 !important; }
+.mx-frame > .mx-plus { right: 8px; top: 8px; pointer-events: all; }
+.mx-empty > .mx-plus { right: calc(50% - 11px); top: 46px; }
+.mx-canvas[data-carrying="true"] .mx-plus-row { display: none; }
+/* the page a block was made for, where that page is not beside it */
+[data-made-for] { position: relative; }
+.mx-made-for { position: absolute; right: 14px; top: 9px; line-height: 18px; }
+[data-made-for] > .mx-block > .mx-block-head { padding-right: 38px; }
+[data-made-for] > .mx-tile { padding-right: 54px; }
+
+/* ---- carried to another place: where it was it fades, its name goes with the pointer, and where it would go shows */
+.mx-canvas .react-flow__node.nopan { cursor: grab; }
+/* a stage is picked there, not taken */
+.mx-canvas .react-flow__node:not(.nopan) .mx-frame-name { cursor: pointer; }
+.mx-canvas[data-carrying="true"] * { cursor: grabbing !important; }
+.mx-carried > .mx-piece { opacity: 0.45; }
+.mx-into, .mx-comes { position: absolute; z-index: 9; pointer-events: none; }
+.mx-into { border-radius: var(--sk-radius-info); background: color-mix(in srgb, var(--sk-primary-solid) 8%, transparent); box-shadow: 0 0 0 var(--mx-thick) var(--sk-primary-solid); }
+.mx-into[data-kind="page"] { border-radius: var(--sk-radius-list-icon); }
+.mx-into[data-kind="frame"][data-depth="0"] { border-radius: calc(var(--sk-radius-info) + 4px); }
+[data-view="tree"] .mx-into { border-radius: calc(var(--sk-radius-list-icon) - 1px); }
+[data-view="nested"] .mx-into[data-kind="card"] { border-radius: var(--sk-radius-input); }
+.mx-comes { min-height: var(--mx-thick); margin-top: calc(var(--mx-thick) / -2); border-radius: var(--sk-radius-pill); background: var(--sk-primary-solid); }
+.mx-comes[data-upright="true"] { min-width: var(--mx-thick); margin: 0 0 0 calc(var(--mx-thick) / -2); }
+.mx-carry-name { position: absolute; left: 8px; right: 8px; z-index: 7; display: flex; pointer-events: none; }
+.mx-carry-name > span { flex: 0 1 auto; }
+.mx-carry-name > div { flex: none; box-sizing: border-box; max-width: 240px; padding: 5px 10px; border-radius: var(--sk-radius-list-icon); background: var(--sk-card); box-shadow: 0 0 0 0.5px var(--sk-border), var(--sk-shadow-pill); color: var(--sk-ink); font-size: var(--sk-font-caption); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- names of sections */
+.mx-heading { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0; border: none; background: none; color: inherit; text-align: left; }
+.mx-heading .mx-heading-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--sk-font-body) * 1.2); line-height: 26px; font-weight: var(--sk-weight-tag); }
+.mx-heading[data-level="full"] > .mx-dot { width: 10px; height: 10px; }
+.mx-heading:not([data-level="full"]) .mx-heading-name { font-size: var(--sk-font-body); }
+button.mx-heading { cursor: pointer; }
+
+.mx-line { display: flex; align-items: center; gap: 8px; width: 100%; height: 100%; padding: 0 10px; border: none; border-radius: var(--sk-radius-list-icon); background: none; color: inherit; font-size: calc(var(--sk-font-caption) + 1px); text-align: left; cursor: pointer; }
+.mx-line:hover { background: rgb(var(--sk-shadow-rgb) / 0.08); }
+.mx-line[data-picked="true"] { background: var(--sk-blue-surface); color: var(--sk-blue-text); }
+.mx-line:focus-visible, button.mx-heading:focus-visible { outline: 2px solid var(--sk-primary-solid); outline-offset: -2px; }
+.mx-line-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-line[data-inner="true"] > .mx-line-name { font-weight: var(--sk-weight-tag); }
+.mx-line-rest { flex: 1; }
+
+.mx-frame { box-sizing: border-box; border: 1.5px dashed color-mix(in srgb, var(--mx-tone) 75%, transparent); border-radius: var(--sk-radius-info); background: color-mix(in srgb, var(--mx-tone) 7%, transparent); }
+.mx-frame[data-depth="0"] { border-radius: calc(var(--sk-radius-info) + 4px); }
+.mx-frame[data-picked="true"] { border: 2px solid var(--mx-tone); }
+.mx-frame-name { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 26px); box-sizing: border-box; height: 38px; padding: 0 16px; color: var(--mx-tone-text); line-height: 1.2; white-space: nowrap; pointer-events: all; cursor: grab; }
+.mx-frame-name > :first-child { overflow: hidden; text-overflow: ellipsis; font-weight: var(--sk-weight-tag); }
+.mx-frame-name > .mx-range { color: inherit; }
+.mx-empty { position: relative; height: 96px; }
+
+.mx-label { box-sizing: border-box; width: max-content; max-width: 300px; display: flex; flex-direction: column; gap: 4px; border-radius: calc(var(--sk-radius-list-icon) - 1px); background: var(--sk-card); box-shadow: var(--sk-shadow-list), 0 0 0 0.5px var(--sk-border); cursor: pointer; }
+.mx-label-head { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 12px; }
+.mx-label-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mx-label[data-inner="true"] .mx-label-name { font-weight: var(--sk-weight-tag); }
+.mx-label[data-depth="0"] { background: var(--mx-tone-surface); color: var(--mx-tone-text); }
+.mx-label[data-depth="0"] :is(.mx-label-name, .mx-range) { color: inherit; font-weight: var(--sk-weight-tag); }
+.mx-label[data-root="true"] { background: var(--sk-ink); color: var(--sk-page); }
+.mx-label[data-root="true"] .mx-label-name { font-weight: var(--sk-weight-tag); }
+.mx-label[data-root="true"] .mx-range { color: inherit; opacity: 0.75; }
+.mx-label[data-picked="true"] { box-shadow: 0 0 0 2px var(--sk-primary-solid); }
+.mx-label[data-long="true"] { width: 300px; padding-bottom: 9px; }
+.mx-label > :not(.mx-label-head) { margin: 0 12px; color: var(--sk-ink); }
+.mx-label > ul, .mx-card-text > ul { padding: 0 0 0 16px; list-style: disc; }
+.mx-label > ul > li, .mx-card-text > ul > li { margin: 0 0 4px; }
+.mx-label > ul > li:last-child, .mx-card-text > ul > li:last-child { margin: 0; }
+.mx-label > ul > li::marker, .mx-card-text > ul > li::marker { color: var(--sk-ink3); }
+
+/* ---- a section in a sentence */
+.mx-gist { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-radius: var(--sk-radius-info); background: var(--sk-card); box-shadow: var(--sk-shadow-list); cursor: pointer; }
+.mx-gist:hover { box-shadow: var(--sk-shadow-list), 0 0 0 1px var(--sk-border); }
+.mx-gist[data-opened="true"] { background: transparent; box-shadow: 0 0 0 1px var(--sk-border); }
+.mx-gist[data-picked="true"] { box-shadow: 0 0 0 2px var(--sk-primary-solid); }
+.mx-gist-head { display: flex; align-items: flex-start; gap: 12px; }
+.mx-gist-head > .mx-range { line-height: 24px; }
+.mx-gist-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--sk-font-body); line-height: 24px; }
+.mx-gist-text > strong { font-weight: var(--sk-weight-tag); }
+
+/* ---- cards */
+.mx-card { box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 14px 16px; border-radius: var(--sk-radius-info); background: var(--sk-card); box-shadow: var(--sk-shadow-list), 0 0 0 0.5px var(--sk-border); text-align: left; transition: box-shadow var(--sk-duration-press) var(--sk-ease); }
+.mx-card[data-view="nested"] { padding: 12px 14px; border-radius: var(--sk-radius-input); }
+.mx-card:is([data-selected="true"], [data-picked="true"]) { box-shadow: 0 0 0 2px var(--sk-primary-solid), var(--sk-shadow-card); }
+/* the corner a card in 嵌套框 is made wider or narrower by (CardGrip.tsx): seen where the pointer is, or on what is picked */
+.mx-grip { position: absolute; right: 0; bottom: 0; z-index: 1; display: flex; align-items: flex-end; justify-content: flex-end; width: 18px; height: 18px; padding: 3px; box-sizing: border-box; border-radius: 0 0 var(--sk-radius-input) 0; color: var(--sk-ink3); cursor: nwse-resize; opacity: 0; touch-action: none; transition: opacity var(--sk-duration-press) var(--sk-ease); }
+.mx-grip svg { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.mx-grip:hover { color: var(--sk-primary); }
+.react-flow__node:hover .mx-grip, .mx-card:is([data-selected="true"], [data-picked="true"]) + .mx-grip, .mx-grip:active { opacity: 1; }
+/* beside the pages: the stage of the argument it belongs to, where that is not the one above it */
+.mx-card-chapter { margin-bottom: -6px; font-size: var(--sk-font-mini); font-weight: var(--sk-weight-tag); line-height: 14px; }
+.mx-card-head { display: flex; align-items: flex-start; gap: 8px; }
+.mx-card-head[data-named="true"] { justify-content: flex-end; margin-bottom: -26px; }
+.mx-card-head[data-named="true"] + * { padding-right: 56px; }
+.mx-card-head > .mx-dot { margin-top: 7px; }
+.mx-card-head h3 { flex: 1; min-width: 0; margin: 0; font-size: var(--sk-font-body); line-height: 22px; font-weight: var(--sk-weight-tag); overflow-wrap: anywhere; }
+.mx-card[data-view="nested"] h3 { font-size: calc(var(--sk-font-caption) + 1px); line-height: 20px; }
+.mx-range-link { padding: 0; border: none; background: none; line-height: 22px; cursor: pointer; }
+.mx-card[data-view="nested"] .mx-range-link { font-size: var(--sk-font-mini); line-height: 20px; }
+.mx-range-link:not(:disabled):hover { color: var(--sk-primary); }
+.mx-range-link:disabled { cursor: default; }
+.mx-card-text { display: flex; flex-direction: column; gap: 8px; }
+.mx-card-text:empty { display: none; }
+.mx-card-text > ul { margin: 0; }
+/* the key points, folded beside the pages */
+.mx-points { align-self: flex-start; display: inline-flex; align-items: center; gap: 3px; margin: -4px -8px -4px 0; padding: 4px 8px 4px 0; border: none; background: none; color: var(--sk-ink2); font-size: var(--sk-font-tag); font-weight: var(--sk-weight-caption); line-height: 18px; cursor: pointer; }
+.mx-points:hover, .mx-points:hover > .mx-chevron { color: var(--sk-ink); }
+.mx-card-text[data-readable="true"] { user-select: text; -webkit-user-select: text; cursor: text; }
+
+/* 双语对照: the Chinese of a page beside it */
+.mx-zh { box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 14px 16px; border-radius: var(--sk-radius-info); background: var(--sk-card); box-shadow: 0 0 0 0.5px var(--sk-border); }
+.mx-zh-text { display: flex; flex-direction: column; gap: 8px; font-size: var(--sk-font-caption); line-height: 22px; user-select: text; -webkit-user-select: text; cursor: text; }
+.mx-zh-text:empty { display: none; }
+.mx-zh-text > p { margin: 0; }
+
+.mx-figures { position: relative; display: flex; }
+.mx-figure { position: relative; flex: none; padding: 0; border: none; border-radius: var(--mx-radius-inline); background: var(--sk-fill); box-shadow: 0 0 0 0.5px var(--sk-border); overflow: hidden; cursor: pointer; }
+.mx-figure { display: flex; align-items: center; justify-content: center; }
+.mx-figure > img { display: block; flex: none; object-fit: contain; background: var(--mx-paper); }
+/* those there is no picture of */
+.mx-figure-names { display: flex; flex-wrap: wrap; gap: 6px; }
+.mx-figure-names > button { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border: none; border-radius: var(--sk-radius-pill); background: var(--sk-fill); color: var(--sk-ink2); font-size: var(--sk-font-mini); line-height: 20px; cursor: pointer; }
+.mx-figure-names > button:hover { color: var(--sk-ink); }
+.mx-figures-rest { position: absolute; right: 5px; bottom: 5px; padding: 0 7px; border-radius: var(--sk-radius-pill); background: var(--sk-card); box-shadow: 0 0 0 0.5px var(--sk-border); color: var(--sk-ink2); font-size: var(--sk-font-mini); font-weight: var(--sk-weight-tag); line-height: 16px; pointer-events: none; }
+.mx-hard { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: none; border-radius: var(--sk-radius-pill); background: var(--sk-purple-surface); color: var(--sk-purple-text); font-size: var(--sk-font-tag); font-weight: var(--sk-weight-tag); line-height: 18px; cursor: pointer; }
+
+.mx-marks { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 8px 0 0; border-top: 0.5px solid var(--sk-border); list-style: none; }
+.mx-marks > li { display: flex; align-items: flex-start; gap: 6px; }
+.mx-marks > li > svg { flex: none; margin-top: 3.5px; }
+.mx-mark-link { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 6px; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mx-mark-link:hover .mx-marked { text-decoration: underline; }
+.mx-mark-words { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.mx-marks > li[data-lost] .mx-mark-words { opacity: 0.6; } /* no longer in what the card says (title says so) */
+.mx-mark-words > strong { font-weight: var(--sk-weight-tag); }
+.mx-mark-answer { display: block; color: var(--sk-ink); }
+.mx-marked { border-radius: calc(var(--mx-radius-inline) / 2); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mx-mark-page { flex: none; color: var(--sk-ink2); font-size: var(--sk-font-mini); }
+.mx-signs { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.mx-card-head > .mx-signs { height: 20px; }
+
+.mx-tags { display: flex; flex-direction: column; gap: 2px; }
+.mx-tag { font-size: var(--sk-font-tag); line-height: 18px; overflow-wrap: anywhere; }
+/* the kind says what the link means: pressed, one says something else (ForLink) */
+.mx-tag > .mx-tag-kind { display: inline; padding: 0; border: none; border-radius: var(--sk-radius-pill); background: none; color: inherit; font: inherit; font-weight: var(--sk-weight-tag); cursor: pointer; }
+.mx-tag[data-on="true"] > .mx-tag-kind { margin: 0 -4px; padding: 0 4px; background: color-mix(in srgb, currentColor 14%, transparent); }
+.mx-tag > span { cursor: pointer; }
+.mx-tag > :is(span, .mx-tag-kind):hover { text-decoration: underline; text-underline-offset: 2px; }
+.mx-tag > :is(span, .mx-tag-kind):focus-visible { outline: 1.5px solid currentColor; outline-offset: 1px; }
+
+/* a card being written: lines of its text to come */
+.mx-writing { display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
+.mx-writing > span { height: 10px; border-radius: var(--sk-radius-pill); background: var(--sk-fill); animation: mx-writing 1.6s var(--sk-ease) infinite alternate; }
+.mx-writing > span:nth-child(2) { width: 92%; animation-delay: 0.2s; }
+.mx-writing > span:nth-child(3) { width: 64%; animation-delay: 0.4s; }
+@keyframes mx-writing { from { opacity: 1; } to { opacity: 0.45; } }
+.mx-problem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--sk-radius-list-icon); background: var(--sk-orange-surface); color: var(--sk-orange-text); font-size: var(--sk-font-tag); }
+.mx-problem[data-tone="red"] { background: var(--sk-red-surface); color: var(--sk-danger); }
+.mx-problem > span { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.mx-editor { display: flex; flex-direction: column; gap: 8px; }
+.mx-editor .mx-growing { padding: 7px 10px; border: 0.5px solid var(--sk-border); border-radius: var(--sk-radius-list-icon); background: var(--sk-page); }
+.mx-editor .mx-growing:focus-within { border-color: var(--sk-primary-solid); }
+.mx-editor-head { display: flex; align-items: flex-start; gap: 8px; }
+.mx-editor-head > .mx-growing { flex: 1; min-width: 0; font-size: var(--sk-font-body); font-weight: var(--sk-weight-tag); line-height: 22px; }
+.mx-editor-head > .mx-growing > textarea { min-height: 0; }
+.mx-editor-head > .mx-range-link { margin-top: 7px; }
+.mx-editor-buttons { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* ---- lines, over the boxes and under the cards */
+.mx-lines { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.mx-lines > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.mx-lines path { fill: none; stroke: currentColor; stroke-linecap: round; }
+.mx-lines polygon { fill: currentColor; }
+.mx-trunk { color: var(--sk-ink3); opacity: 0.6; stroke-width: 1.5; }
+.mx-cite { color: var(--sk-teal-text); }
+.mx-cite > rect { fill: var(--sk-teal-solid); }
+.mx-cite[data-on="true"] > rect { fill: var(--sk-teal-text); }
+.mx-link > path { stroke-linejoin: round; }
+/* `nameWidth` (links.ts) says how wide a name comes out */
+.mx-link-name { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; max-width: 168px; padding: 0; border: 1px solid currentColor; border-radius: var(--sk-radius-pill); background: var(--sk-card); font-family: inherit; font-size: var(--sk-font-mini); font-weight: var(--sk-weight-tag); line-height: 18px; overflow: hidden; pointer-events: all; cursor: pointer; }
+.mx-link-name > span { display: block; padding: 0 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-link-name:is(:hover, [data-on="true"]) > span { background: color-mix(in srgb, currentColor 14%, transparent); }
+.mx-lines path.mx-link-hit { stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+/* faint until something of theirs is picked or pointed at (LineLayer) */
+.mx-link { transition: opacity var(--sk-duration-press) var(--sk-ease); }
+.mx-link[data-lit="false"] { opacity: 0.28; }
+.mx-lines rect.mx-end { fill: none; stroke: currentColor; stroke-width: 2; rx: calc(var(--sk-radius-info) + 3px); }
+.mx-canvas[data-view="tree"] .mx-lines rect.mx-end { rx: calc(var(--sk-radius-list-icon) + 2px); }
+/* linking: the line one pulls from the first card */
+.mx-canvas[data-linking="true"] :is(.react-flow__pane, .react-flow__node) { cursor: crosshair; }
+.mx-canvas[data-linking="true"] .mx-lines * { pointer-events: none; }
+.mx-pull { position: absolute; left: 0; top: 0; z-index: 9; overflow: visible; pointer-events: none; }
+.mx-pull > path { fill: none; stroke: var(--sk-primary-solid); stroke-linecap: round; }
+.mx-pull > polygon { fill: var(--sk-primary-solid); }
+
+/* ---- what can be done with the card that is picked */
+.mx-actions-at { position: absolute; left: 0; top: 0; z-index: 6; }
+.mx-actions-at[data-quiet="true"]:not(:focus-within) { opacity: 0; pointer-events: none; }
+.mx-actions { display: flex; align-items: center; gap: 2px; padding: 3px; }
+.mx-actions > button { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: none; border-radius: var(--sk-radius-list-icon); background: transparent; color: var(--sk-ink); font-family: inherit; font-size: var(--sk-font-caption); white-space: nowrap; cursor: pointer; }
+.mx-actions > button:hover { background: rgb(var(--sk-shadow-rgb) / 0.1); }
+.mx-actions > button > svg { color: var(--sk-ink2); }
+.mx-actions > button[data-icon="true"] { width: 30px; padding: 0; justify-content: center; }
+.mx-dots { display: flex; gap: 2px; padding: 0 3px; }
+.mx-dots > button { display: grid; place-items: center; width: 22px; height: 30px; padding: 0; border: none; background: transparent; cursor: pointer; }
+.mx-dots > button > span { box-sizing: border-box; width: 16px; height: 16px; border-radius: var(--sk-radius-pill); background: currentColor; }
+.mx-dots > button:hover > span { box-shadow: 0 0 0 3px rgb(var(--sk-shadow-rgb) / 0.14); }
+.mx-dots > button[aria-checked="true"] > span { box-shadow: 0 0 0 2px var(--sk-card), 0 0 0 4px currentColor; }
+.mx-mark-styles { display: flex; gap: 2px; }
+.mx-mark-styles > button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: none; border-radius: var(--sk-radius-list-icon); background: transparent; color: var(--sk-ink2); cursor: pointer; }
+.mx-mark-styles > button:hover { background: rgb(var(--sk-shadow-rgb) / 0.1); }
+.mx-mark-styles > button[aria-checked="true"] { background: rgb(var(--sk-shadow-rgb) / 0.16); color: var(--sk-ink); }
+.mx-kinds { display: flex; gap: 2px; }
+.mx-kinds > button { height: 30px; padding: 0 8px; border: none; border-radius: var(--sk-radius-list-icon); background: transparent; font-family: inherit; font-size: var(--sk-font-caption); white-space: nowrap; cursor: pointer; }
+.mx-kinds > button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.mx-kinds > button[aria-checked="true"] { background: color-mix(in srgb, currentColor 16%, transparent); font-weight: var(--sk-weight-tag); }
+.mx-own-name { box-sizing: border-box; width: 96px; height: 26px; margin: 0 2px; padding: 0 8px; border: 1px solid var(--sk-border); border-radius: var(--sk-radius-list-icon); background: transparent; color: var(--sk-ink); font-family: inherit; font-size: var(--sk-font-caption); outline: none; }
+.mx-own-name:focus { border-color: var(--sk-primary-solid); }
+.mx-own-name[data-named="true"] { background: var(--sk-fill); font-weight: var(--sk-weight-tag); }
+.mx-actions > hr { width: 1px; height: 18px; margin: 0 4px; border: none; background: var(--sk-border); }

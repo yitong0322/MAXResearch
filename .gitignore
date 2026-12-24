@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+.worktrees/
+*.log
+.DS_Store
+coverage/
+# desktop app: staging folder and packaged output (scripts/build-desktop.mjs)
+build/
+release/

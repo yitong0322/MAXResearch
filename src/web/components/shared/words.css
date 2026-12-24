@@ -1,0 +1,51 @@
+/* The words of a page of the file, unseen over its picture, to be selected. How pdf.js puts them in their places comes from
+   its pdf_viewer.css (.textLayer). */
+.mx-words {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: initial;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.mx-words[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.mx-words[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.mx-words[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+.mx-words > span {
+  position: absolute;
+  z-index: 1;
+  color: transparent;
+  white-space: pre;
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+  transform-origin: 0 0;
+}
+/* the room around words (pageWords.ts), which must not move them: beside them up to so much, and while one selects up to
+   the next ones, so that over blank parts of the page the selection stays where it is */
+.mx-words > .mx-roomy {
+  --beside: var(--left);
+  padding: var(--up) var(--right) var(--down) var(--beside);
+  margin: calc(-1 * var(--up)) 0 0 calc(-1 * var(--beside));
+  transform-origin: var(--beside) var(--up);
+}
+.mx-words[data-selecting] > .mx-roomy { --beside: var(--far-left); padding-right: var(--far-right); }
+
+.mx-words > span, [data-words] > [data-paragraph-index] { cursor: text; -webkit-user-select: text; user-select: text; }
+/* what is selected on a page is drawn the way it will be marked (PageMarks.tsx) */
+.mx-words ::selection { background: transparent; color: transparent; }
+/* a selection keeps to the page, card or block it began on */
+html[data-selecting] :not(body [data-selecting], body [data-selecting] *) { -webkit-user-select: none !important; user-select: none !important; }
