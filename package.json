@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "desktop:app": "node scripts/build-desktop.mjs --app",
-    "desktop:dmg": "node scripts/build-desktop.mjs --dmg"
+    "desktop:dmg": "node scripts/build-desktop.mjs --dmg",
+    "desktop:win": "node scripts/build-desktop.mjs --win"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

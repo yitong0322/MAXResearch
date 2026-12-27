@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-MAXResearch 是一个 Mac 应用，把英文论文按论证的顺序整理成画布上的章节和卡片。你可以对着原文读卡片、写自己的笔记，不懂的地方直接问 AI。
+MAXResearch 是一个支持 Mac 和 Windows 的应用，把英文论文按论证的顺序整理成画布上的章节和卡片。你可以对着原文读卡片、写自己的笔记，不懂的地方直接问 AI。
 
 ![第一次打开时的引导](screenshot-zh.png)
 
@@ -22,7 +22,7 @@ MAXResearch 是一个 Mac 应用，把英文论文按论证的顺序整理成画
 
 ## 需要什么
 
-- Apple 芯片的 Mac。Intel Mac、Windows 和 Linux 没有测试过。
+- Apple 芯片的 Mac，或者 64 位 Windows 10 / 11 电脑。不支持 Intel Mac 和 Linux。
 - Node.js 24（用 24.21.0 验证过）和 npm。
 - AI 功能需要下面其中一样：
   - 装好并用你自己的账号登录的 [Claude Code](https://code.claude.com/docs/en/setup) 或 [Codex](https://developers.openai.com/codex/cli)，也支持 Antigravity CLI。
@@ -40,6 +40,20 @@ npm run desktop:app
 应用会生成在 `release/mac-arm64/MAXResearch.app`，把它拖进「应用程序」。它的签名只供打包它的这台 Mac 使用。
 
 如果你的终端设了 `NODE_ENV=production`，请改用 `npm ci --include=dev`。
+
+## 打包 Windows 应用
+
+```bash
+npm ci
+npm run desktop:win
+```
+
+安装包会生成在 `release/MAXResearch-Setup-<版本号>-x64.exe`，在 64 位 Windows 10 或 11 电脑上打开它，按提示安装。
+
+在 Windows 上：
+
+- 安装包没有签名。如果 SmartScreen 提示发布者未知，点「更多信息」，再点「仍要运行」。
+- Antigravity 在 Windows 上只能处理很短的内容，导入论文请用 Claude Code、Codex、OpenRouter 或 API Key。
 
 ## 开发
 
@@ -61,15 +75,16 @@ npm run build
 | | 文件夹 |
 |---|---|
 | Mac 应用 | `~/Library/Application Support/MaxResearch` |
+| Windows 应用 | `%APPDATA%\MaxResearch` |
 | `npm run dev` | 本仓库里的 `data/`，或 `MAXRESEARCH_DATA_DIR` 指定的文件夹 |
 
-Mac 应用的每日备份在 iCloud 云盘开着时存到 iCloud 云盘，否则存在数据文件夹里。`npm run dev` 不会写入 iCloud 云盘。
+Mac 应用的每日备份在 iCloud 云盘开着时存到 iCloud 云盘，否则存在数据文件夹里。Windows 应用存在数据文件夹里。`npm run dev` 不会写入 iCloud 云盘。
 
 ## 隐私
 
-- MAXResearch 没有自己的服务器，也没有账号。你的资料存在你的 Mac 上。
+- MAXResearch 没有自己的服务器，也没有账号。你的资料存在你的电脑上。
 - 使用 AI 时（包括导入论文），论文、卡片和问题里的文字会发给你所用的服务商。你在消息里附上的图片和文档也会发过去。
-- API Key 不加密，存在数据文件夹的 `model-config.json` 里，只有你的 macOS 用户能读。备份里不含 API Key。
+- API Key 不加密，存在数据文件夹的 `model-config.json` 里，只有你的 macOS 用户能读；在 Windows 上，除了用户文件夹本身的权限，没有别的保护。备份里不含 API Key。
 - 论文从 arXiv 下载。论文和引用的信息会到 arXiv、Semantic Scholar 和 Crossref 查询。
 
 ## 许可证

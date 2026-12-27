@@ -8,6 +8,7 @@ import type { ModelOption, ModelProviderStatus } from '../../shared/types';
 import { ApiError } from '../http';
 import { anthropicImages } from './httpProviders';
 import { type ProviderCall, type ProviderTransport, splitSystem } from './types';
+import { killWindowsTree, resolveWindowsCommand, tooLongForWindows } from './windowsCommand';
 
 export interface RunOptions {
   input?: string;
@@ -29,21 +30,28 @@ export type CommandRunner = (command: string, args: string[], opts?: RunOptions)
 
 export const defaultCommandRunner: CommandRunner = (command, args, opts = {}) =>
   new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
+    const windows = process.platform === 'win32';
+    const program = windows ? resolveWindowsCommand(command) : { file: command, args: [] }; // a throw rejects
+    const child = spawn(program.file, [...program.args, ...args], {
       cwd: opts.cwd ?? tmpdir(),
       stdio: ['pipe', 'pipe', 'pipe'],
       env: process.env,
+      windowsHide: true, // no console window beside the app
     });
+    const end = () => {
+      if (windows) killWindowsTree(child.pid);
+      else child.kill('SIGTERM');
+    };
     let stdout = '';
     let stderr = '';
     let settled = false;
     const onAbort = () => {
-      child.kill('SIGTERM');
+      end();
       finish(() => reject(Object.assign(new Error(`${command} aborted`), { name: 'AbortError' })));
     };
     const timer = opts.timeoutMs
       ? setTimeout(() => {
-          child.kill('SIGTERM');
+          end();
           finish(() => reject(new Error(`${command} timed out after ${opts.timeoutMs} ms`)));
         }, opts.timeoutMs)
       : undefined;
@@ -226,15 +234,16 @@ export class ClaudeCliTransport implements ProviderTransport {
     const args = ['-p', ...format, '--no-session-persistence', '--tools', ''];
     for (const flag of CLAUDE_PLAIN_FLAGS) if (!this.unsupported.has(flag)) args.push(flag);
     if (call.model) args.push('--model', call.model);
-    if (system) args.push('--system-prompt', system);
+    if (system) args.push('--system-prompt', tooLongForWindows(system) ? SYSTEM_IN_MESSAGE : system);
     return args;
   }
 
   /** Runs claude. When it turns one of the plain-mode flags down as unknown, runs it again without that flag. */
   private async runPlain(call: ProviderCall, onStdout?: (chunk: string) => void, streaming = false): Promise<CommandResult> {
+    const withSystem = tooLongForWindows(splitSystem(call).system ?? ''); // on standard input, which has no such limit
     for (;;) {
       const res = await this.run('claude', this.args(call, streaming), {
-        input: call.images?.length ? claudeImageInput(call) : formatPrompt(call, false),
+        input: call.images?.length ? claudeImageInput(call, withSystem) : formatPrompt(call, withSystem),
         timeoutMs: CLI_TIMEOUT_MS,
         signal: call.signal,
         onStdout,
@@ -284,6 +293,9 @@ export class ClaudeCliTransport implements ProviderTransport {
   }
 }
 
+/** The system prompt when the real one is too long for a command line on Windows and goes with the message instead. */
+const SYSTEM_IN_MESSAGE = 'Follow the text between <instructions> and </instructions> in the message as your system prompt.';
+
 /** Asks `claude -p` for the answer as it is written (stream-json only); an older CLI that does not know it is asked again
  * without it, and then answers all at once. */
 const PARTIAL_FLAG = '--include-partial-messages';
@@ -301,8 +313,8 @@ function textDelta(line: string): string {
 }
 
 /** One stream-json user message: the pictures, then the prompt. */
-function claudeImageInput(call: ProviderCall): string {
-  const content = [...anthropicImages(call.images ?? []), { type: 'text', text: formatPrompt(call, false) }];
+function claudeImageInput(call: ProviderCall, withSystem: boolean): string {
+  const content = [...anthropicImages(call.images ?? []), { type: 'text', text: formatPrompt(call, withSystem) }];
   return `${JSON.stringify({ type: 'user', message: { role: 'user', content } })}\n`;
 }
 
@@ -519,7 +531,8 @@ export async function listAntigravityModels(run: CommandRunner, command: string)
 /**
  * The prompt goes in one argument (`--print=<prompt>`, so a prompt starting with "-" is not read as a flag): the CLI
  * reads standard input only in its stream-json mode, whose message format is not documented. macOS allows about 1 MiB
- * for all arguments and the environment together, so a longer prompt is refused here with a clear message.
+ * for all arguments and the environment together, so a longer prompt is refused here with a clear message. Windows allows
+ * far less (windowsCommand.ts): there only a short prompt can be asked of it.
  */
 export const ANTIGRAVITY_PROMPT_MAX_BYTES = 768 * 1024;
 
@@ -558,7 +571,7 @@ export class AntigravityCliTransport implements ProviderTransport {
 
   private async runOnce(call: ProviderCall, onStdout?: (chunk: string) => void): Promise<CommandResult> {
     const prompt = formatPrompt(call, true);
-    if (Buffer.byteLength(prompt, 'utf8') > ANTIGRAVITY_PROMPT_MAX_BYTES) {
+    if (Buffer.byteLength(prompt, 'utf8') > ANTIGRAVITY_PROMPT_MAX_BYTES || tooLongForWindows(prompt)) {
       throw new ApiError('MODEL_ERROR', 'antigravity CLI failed: the prompt is too long to pass to the CLI');
     }
     const dir = mkdtempSync(join(tmpdir(), 'maxresearch-antigravity-'));

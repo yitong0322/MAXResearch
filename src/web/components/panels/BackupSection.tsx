@@ -9,6 +9,7 @@ import { api } from '../../api/client';
 import { useIngestActivity } from '../../store/ingestActivity';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { describeError } from '../../utils/errorText';
+import { onMac } from '../../utils/platform';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Notice, PlainButton, PrimaryButton, Tag } from './controls';
 
@@ -61,7 +62,7 @@ function whereText(place: BackupsResponse['place']): string {
   if (place.where === 'icloud') return `备份在 iCloud 云盘的「${BACKUP_FOLDER}」文件夹里`;
   if (place.fallback === 'no-icloud') return 'iCloud 云盘没有打开，备份存在这台 Mac 上';
   if (place.fallback === 'icloud-failed') return '存不进 iCloud 云盘，备份存在这台 Mac 上';
-  return '备份存在这台 Mac 上';
+  return onMac() ? '备份存在这台 Mac 上' : '备份存在这台电脑上';
 }
 
 const reload = () => window.location.reload();

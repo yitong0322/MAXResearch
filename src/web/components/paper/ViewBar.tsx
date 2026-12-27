@@ -8,6 +8,7 @@ import { tidy } from '../shared/frameworkActions';
 import { GlassSurface } from '../ui/GlassSurface';
 import { SegmentedPills, type PillOption } from '../ui/SegmentedPills';
 import { LEVEL_LABELS, VIEW_LABELS } from './words';
+import { withKeys } from '../../utils/platform';
 import './viewBar.css';
 
 const store = () => useWorkspaceStore.getState();
@@ -26,7 +27,7 @@ export function ViewBar() {
     <>
       <LevelButton />
       {view === 'nested' || view === 'tree' ? (
-        <button type="button" className="mx-tidy-button sk-pressable" title="自动整理：有连线的卡片放近，重新排齐（⌘Z 撤销）" onClick={tidy}>
+        <button type="button" className="mx-tidy-button sk-pressable" title={withKeys('自动整理：有连线的卡片放近，重新排齐（⌘Z 撤销）')} onClick={tidy}>
           <LayoutGrid size={15} aria-hidden />
           整理
         </button>

@@ -1,8 +1,8 @@
-// MaxResearch for Mac: the desktop shell (Electron main process).
+// MaxResearch for Mac and Windows: the desktop shell (Electron main process).
 //
 // One window that shows the web UI. The local server (src/server) runs as a child process of the app: it starts
 // with the app, serves the UI and the API on 127.0.0.1, and stops with the app. Everything the user makes is kept
-// in ~/Library/Application Support/MaxResearch (maxresearch.db, sources/, model-config.json).
+// in ~/Library/Application Support/MaxResearch, on Windows in %APPDATA%\MaxResearch (maxresearch.db, sources/, model-config.json).
 //
 // Built by scripts/build-desktop.mjs into build/desktop-app/main.cjs, next to server.mjs, web/ and assets/.
 import { app, BrowserWindow, clipboard, dialog, Menu, nativeTheme, screen, session, shell } from 'electron';
@@ -22,6 +22,7 @@ const DESKTOP_PORT = 43030;
 const SERVER_START_TIMEOUT_MS = 30_000;
 /** How long closing the window waits for the page to save its last edit. */
 const FLUSH_TIMEOUT_MS = 4_000;
+const WINDOWS = process.platform === 'win32';
 const LOG_ROTATE_BYTES = 2 * 1024 * 1024;
 
 // ---------------------------------------------------------------------------
@@ -37,7 +38,8 @@ if (dataDirOverride) {
   // The name one sees is MAXResearch. The folders keep the spelling they have: where a disk tells capital letters
   // apart, a folder by the new spelling would be another, empty one.
   app.setPath('userData', join(app.getPath('appData'), APP_NAME));
-  app.setAppLogsPath(join(app.getPath('home'), 'Library', 'Logs', APP_NAME));
+  // Windows has no folder for logs: they go in the data folder.
+  app.setAppLogsPath(WINDOWS ? join(app.getPath('appData'), APP_NAME, 'logs') : join(app.getPath('home'), 'Library', 'Logs', APP_NAME));
 }
 /** The user's data: ~/Library/Application Support/MaxResearch. */
 const userData = app.getPath('userData');
@@ -199,7 +201,7 @@ function splashUrl(): string {
   const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>MAXResearch</title><style>
 html,body{height:100%;margin:0}
 body{display:flex;align-items:center;justify-content:center;background:#F8F9FB;color:#787774;
-font:15px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-user-select:none;cursor:default}
+font:15px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;cursor:default}
 @media (prefers-color-scheme:dark){body{background:#111316;color:#9B9A97}}
 </style></head><body>MAXResearch 正在启动…</body></html>`;
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
@@ -412,26 +414,34 @@ function openSettings() {
 
 function buildMenu() {
   const openFolder = (folder: string) => () => void shell.openPath(folder);
-  const template: MenuItemConstructorOptions[] = [
+  const about: MenuItemConstructorOptions = { label: `关于 ${app.name}`, role: 'about' };
+  const settings: MenuItemConstructorOptions = { label: '设置…', accelerator: 'CmdOrCtrl+,', click: openSettings };
+  const quit: MenuItemConstructorOptions = { label: `退出 ${app.name}`, role: 'quit' };
+  const separator: MenuItemConstructorOptions = { type: 'separator' };
+  // Windows has no menu of the app itself: its settings and its way out are under 文件, and 关于 is under 帮助.
+  const appMenu: MenuItemConstructorOptions[] = [
     {
       label: app.name,
       submenu: [
-        { label: `关于 ${app.name}`, role: 'about' },
-        { type: 'separator' },
-        { label: '设置…', accelerator: 'CmdOrCtrl+,', click: openSettings },
-        { type: 'separator' },
+        about,
+        separator,
+        settings,
+        separator,
         { label: '服务', role: 'services' },
-        { type: 'separator' },
+        separator,
         { label: `隐藏 ${app.name}`, role: 'hide' },
         { label: '隐藏其他', role: 'hideOthers' },
         { label: '全部显示', role: 'unhide' },
-        { type: 'separator' },
-        { label: `退出 ${app.name}`, role: 'quit' },
+        separator,
+        quit,
       ],
     },
+  ];
+  const template: MenuItemConstructorOptions[] = [
+    ...(WINDOWS ? [] : appMenu),
     {
       label: '文件',
-      submenu: [{ label: '关闭窗口', role: 'close' }],
+      submenu: WINDOWS ? [settings, separator, quit] : [{ label: '关闭窗口', role: 'close' }],
     },
     {
       label: '编辑',
@@ -473,9 +483,9 @@ function buildMenu() {
       role: 'window',
       submenu: [
         { label: '最小化', role: 'minimize' },
-        { label: '缩放', role: 'zoom' },
-        { type: 'separator' },
-        { label: '前置全部窗口', role: 'front' },
+        ...(WINDOWS
+          ? [{ label: '关闭窗口', role: 'close' } as const]
+          : [{ label: '缩放', role: 'zoom' } as const, separator, { label: '前置全部窗口', role: 'front' } as const]),
       ],
     },
     {
@@ -484,6 +494,7 @@ function buildMenu() {
       submenu: [
         { id: 'open-data', label: '打开数据文件夹', click: openFolder(userData) },
         { id: 'open-logs', label: '打开日志文件夹', click: openFolder(logDir) },
+        ...(WINDOWS ? [separator, about] : []),
       ],
     },
   ];
@@ -533,6 +544,8 @@ process.on('uncaughtException', (err) => {
   log(`uncaught exception: ${errorText(err)}`);
 });
 
+if (WINDOWS) app.setAppUserModelId('com.maxresearch.desktop'); // as in the installer: one icon on the taskbar
+
 if (!app.requestSingleInstanceLock()) {
   app.quit(); // MaxResearch is already open: the running copy comes to the front (second-instance below)
 } else {
@@ -542,7 +555,11 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => app.quit());
   app.on('will-quit', () => {
     quitting = true;
-    serverChild?.kill('SIGTERM'); // the server closes the database and exits (desktop/server.ts)
+    // The server closes the database and exits (desktop/server.ts). Windows has no SIGTERM, kill() would end it at once:
+    // there it stops by itself when the line to the app is closed.
+    if (WINDOWS) {
+      if (serverChild?.connected) serverChild.disconnect();
+    } else serverChild?.kill('SIGTERM');
   });
   app.whenReady().then(start).catch(fatal);
 }

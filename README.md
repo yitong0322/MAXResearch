@@ -2,11 +2,11 @@
 
 English | [简体中文](README.zh-CN.md)
 
-MAXResearch turns a research paper into chapters and cards on a canvas, on your Mac, in the order of its argument. You read the cards beside the original pages, add your own notes, and ask AI about what you do not understand.
+MAXResearch turns a research paper into chapters and cards on a canvas, on your Mac or Windows PC, in the order of its argument. You read the cards beside the original pages, add your own notes, and ask AI about what you do not understand.
 
 ![The guide that opens on first launch](screenshot-en.png)
 
-**The interface is in Chinese only for now.** The guide that opens on first launch is in English unless your Mac is in Chinese, and explains the Chinese buttons. Papers are expected to be in English: cards keep the original text and the technical terms in English, and what AI writes is in Chinese.
+**The interface is in Chinese only for now.** The guide that opens on first launch is in English unless your computer is in Chinese, and explains the Chinese buttons. Papers are expected to be in English: cards keep the original text and the technical terms in English, and what AI writes is in Chinese.
 
 ## What it does
 
@@ -22,7 +22,7 @@ MAXResearch turns a research paper into chapters and cards on a canvas, on your 
 
 ## What you need
 
-- A Mac with Apple silicon. Intel Macs, Windows and Linux have not been tested.
+- A Mac with Apple silicon, or a PC with 64-bit Windows 10 or 11. Intel Macs and Linux are not supported.
 - Node.js 24 (checked with 24.21.0) and npm.
 - For the AI features, one of:
   - [Claude Code](https://code.claude.com/docs/en/setup) or [Codex](https://developers.openai.com/codex/cli), installed and signed in with your own account. The Antigravity CLI is supported too.
@@ -40,6 +40,20 @@ npm run desktop:app
 The app is written to `release/mac-arm64/MAXResearch.app`. Drag it into Applications. It is signed for the Mac that built it only.
 
 If your shell sets `NODE_ENV=production`, use `npm ci --include=dev`.
+
+## Build the Windows app
+
+```bash
+npm ci
+npm run desktop:win
+```
+
+The installer is written to `release/MAXResearch-Setup-<version>-x64.exe`. Open it on a PC with 64-bit Windows 10 or 11 and follow the steps.
+
+On Windows:
+
+- The installer is not signed. If SmartScreen shows a warning about an unknown publisher, choose **More info**, then **Run anyway**.
+- Antigravity takes only short prompts on Windows, so use Claude Code, Codex, OpenRouter or an API key to import papers.
 
 ## Develop
 
@@ -61,15 +75,16 @@ npm run build
 | | Folder |
 |---|---|
 | Mac app | `~/Library/Application Support/MaxResearch` |
+| Windows app | `%APPDATA%\MaxResearch` |
 | `npm run dev` | `data/` in this repository, or the folder in `MAXRESEARCH_DATA_DIR` |
 
-The Mac app keeps its daily backups in iCloud Drive when iCloud Drive is on, otherwise in the data folder. `npm run dev` never writes to iCloud Drive.
+The Mac app keeps its daily backups in iCloud Drive when iCloud Drive is on, otherwise in the data folder. The Windows app keeps them in the data folder. `npm run dev` never writes to iCloud Drive.
 
 ## Privacy
 
-- There is no MAXResearch server or account. Your library is stored on your Mac.
+- There is no MAXResearch server or account. Your library is stored on your computer.
 - When you use AI, including when you import a paper, text from your papers, cards and questions goes to the provider you use. Pictures and documents you attach to a message are sent as well.
-- API keys are saved unencrypted in `model-config.json` in the data folder, readable only by your macOS user. They are not included in backups.
+- API keys are saved unencrypted in `model-config.json` in the data folder, readable only by your macOS user. On Windows the file has no protection beyond that of your user folder. They are not included in backups.
 - Papers are downloaded from arXiv. Details of papers and citations are looked up at arXiv, Semantic Scholar and Crossref.
 
 ## Licence

@@ -27,6 +27,7 @@ import { useElementHeight } from './utils/canvasAreaLayout';
 import { CONTROL_HEIGHT, NOTICE_WIDTH, OVERLAY_GAP as EDGE, PANEL_GAP } from './utils/chromeLayout';
 import { useCanvasChrome, useCanvasChromeValue } from './utils/useCanvasChrome';
 import { useCanvasShortcuts } from './utils/shortcuts';
+import { withKeys } from './utils/platform';
 import { ArgumentTreeSidebar } from './components/panels/ArgumentTreeSidebar';
 import { LibrarySidebar } from './components/panels/LibrarySidebar';
 import { TopNavOverlay } from './components/panels/TopNavOverlay';
@@ -195,7 +196,7 @@ export function App() {
 
   /** Model settings on the top row, where it is while the documents sidebar (whose foot it is at) is hidden. */
   const settingsButton = (
-    <GlassPillButton iconOnly aria-label="设置" title="设置（⌘,）" disabled={!!offline} onClick={openSettings}>
+    <GlassPillButton iconOnly aria-label="设置" title={withKeys('设置（⌘,）')} disabled={!!offline} onClick={openSettings}>
       <Settings size={18} />
     </GlassPillButton>
   );
@@ -242,7 +243,7 @@ export function App() {
                   <PaperImportButton disabled={!!offline} />
                   <LinkingButton offline={!!offline} />
                   <FilterPopover />
-                  <GlassPillButton iconOnly aria-label="全局搜索（⌘K）" title="全局搜索（⌘K）" onClick={openSearch}>
+                  <GlassPillButton iconOnly aria-label={withKeys('全局搜索（⌘K）')} title={withKeys('全局搜索（⌘K）')} onClick={openSearch}>
                     <Search size={18} />
                   </GlassPillButton>
                   <GlassPillButton iconOnly aria-label="本篇词典" title="本篇词典" active={drawer?.scope === 'paper'} disabled={!!offline} onClick={toggleDictionary}>

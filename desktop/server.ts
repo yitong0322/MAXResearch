@@ -45,7 +45,7 @@ server = await startServer({
   sameOriginOnly: true,
   logger: { level: 'warn' },
   // daily backups, to iCloud Drive when it is there (MAXRESEARCH_BACKUP_DIR set by desktop/main.ts for --user-data-dir)
-  safety: { icloud: true },
+  safety: { icloud: process.platform === 'darwin' },
 });
 
 if (process.send && !process.connected) {

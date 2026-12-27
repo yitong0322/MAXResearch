@@ -4,6 +4,8 @@
 // ~/.local/bin, an nvm folder…), and they may need the shell's proxy or API settings. So before the server starts,
 // the app asks the user's login shell for its environment once, and falls back to the usual install folders when
 // the shell cannot be asked.
+//
+// Windows gives an app the user's own environment, so there the usual folders are only added to PATH.
 import { execFile } from 'node:child_process';
 
 export const ENV_MARK_START = '__MAXRESEARCH_ENV_START__';
@@ -60,6 +62,31 @@ export function mergePaths(...lists: (string | null | undefined)[]): string {
   return [...seen].join(':');
 }
 
+/** The same folders on Windows. */
+function windowsBinDirs(home: string, env: NodeJS.ProcessEnv): string[] {
+  return [
+    `${home}\\.local\\bin`,
+    `${env.APPDATA ?? `${home}\\AppData\\Roaming`}\\npm`,
+    `${env.LOCALAPPDATA ?? `${home}\\AppData\\Local`}\\Microsoft\\WinGet\\Links`,
+    `${home}\\.bun\\bin`,
+    `${home}\\.volta\\bin`,
+    `${home}\\.cargo\\bin`,
+    `${env.ProgramFiles ?? 'C:\\Program Files'}\\nodejs`,
+  ];
+}
+
+/** What the app was started with, and the usual folders after its PATH. Windows writes the name as Path: one stays. */
+export function windowsEnv(env: NodeJS.ProcessEnv, home: string): NodeJS.ProcessEnv {
+  const merged: NodeJS.ProcessEnv = {};
+  let path = '';
+  for (const [key, value] of Object.entries(env)) {
+    if (key.toUpperCase() === 'PATH') path = value ?? '';
+    else merged[key] = value;
+  }
+  merged.PATH = [...new Set([...path.split(';'), ...windowsBinDirs(home, env)].filter(Boolean))].join(';');
+  return merged;
+}
+
 /** Not taken from the shell: its own bookkeeping, and switches that change how the server process itself runs. */
 const NOT_FROM_SHELL = new Set(['_', 'PWD', 'OLDPWD', 'SHLVL', 'ELECTRON_RUN_AS_NODE', 'ELECTRON_NO_ATTACH_CONSOLE']);
 
@@ -80,6 +107,7 @@ export interface ResolveShellEnvOptions {
   home: string;
   run?: ShellRunner;
   timeoutMs?: number;
+  platform?: NodeJS.Platform;
 }
 
 /**
@@ -88,6 +116,7 @@ export interface ResolveShellEnvOptions {
  */
 export async function resolveShellEnv(options: ResolveShellEnvOptions): Promise<NodeJS.ProcessEnv> {
   const { env, home } = options;
+  if ((options.platform ?? process.platform) === 'win32') return windowsEnv(env, home);
   const run = options.run ?? defaultRunner;
   const shell = env.SHELL || '/bin/zsh';
   let fromShell: Record<string, string> | null = null;

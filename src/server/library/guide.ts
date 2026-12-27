@@ -275,7 +275,8 @@ export function guideSnapshot(lang: GuideLanguage, workspace: Workspace = create
     const parentId = stageId(workspaceId, stage);
     treeNodes.push({ id: parentId, workspaceId, parentId: null, stage, title: chapter.title, order: i });
     chapter.cards.forEach((key, order) => {
-      const { title, takeaway, key: points } = t.cards[key];
+      const { title, takeaway } = t.cards[key];
+      const points = process.platform === 'win32' ? t.cards[key].key.map((point) => point.replace('⌘', 'Ctrl+')) : t.cards[key].key;
       const id = newId('tn');
       treeNodes.push({ id, workspaceId, parentId, stage: null, title, order });
       // as a card of the user's own: AI does not write over it without asking

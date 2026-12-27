@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-// Builds MAXResearch for Mac (the Electron app in desktop/).
+// Builds MAXResearch for Mac and Windows (the Electron app in desktop/).
 //
 //   node scripts/build-desktop.mjs          what goes inside the app → build/desktop-app
 //   node scripts/build-desktop.mjs --app    … then release/mac-<arch>/MAXResearch.app
 //   node scripts/build-desktop.mjs --dmg    … then release/MAXResearch-<version>-<arch>.dmg (and the .app)
+//   node scripts/build-desktop.mjs --win    release/MAXResearch-Setup-<version>-x64.exe, the installer for 64-bit Windows.
+//                                           Made on a Mac or on Windows; not signed, so Windows warns of an unknown publisher.
+//                                           Its stage is build/desktop-app-win.
 //
 // build/desktop-app is a small project of its own (the "two package.json" layout of electron-builder):
 //   main.cjs      desktop/main.ts, bundled           (Electron main process)
@@ -12,7 +15,7 @@
 //   assets/       files the server reads at run time
 //   node_modules  only the packages the two bundles import, at the versions this repo is locked to.
 // Nothing is compiled: the one native module (better-sqlite3) comes with a ready-made binary for every platform
-// that runs in Node and in Electron alike; the app keeps this Mac's.
+// that runs in Node and in Electron alike; the app keeps the one of the system it is built for.
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -22,22 +25,28 @@ import { fileURLToPath } from 'node:url';
 import { RUNTIME_ONLY_PACKAGES } from './desktopPackages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const stage = join(root, 'build', 'desktop-app');
 const args = new Set(process.argv.slice(2));
+const forWindows = args.has('--win');
+if (forWindows && ['--app', '--dmg'].some((a) => args.has(a))) throw new Error('--win is built on its own, without --app or --dmg.');
+const stageName = forWindows ? 'desktop-app-win' : 'desktop-app';
+const stage = join(root, 'build', stageName);
+/** The system the app is for. */
+const target = forWindows ? { platform: 'win32', arch: 'x64' } : { platform: process.platform, arch: process.arch };
 const wantDmg = args.has('--dmg');
-const wantApp = wantDmg || args.has('--app');
+const wantApp = wantDmg || forWindows || args.has('--app');
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const pkg = readJson(join(root, 'package.json'));
-const run = (cmd, argv, cwd = root) => execFileSync(cmd, argv, { cwd, stdio: 'inherit' });
+// npm is a batch file on Windows, which only a shell starts; the arguments are all fixed words
+const npm = (argv, cwd = root) => execFileSync('npm', argv, { cwd, stdio: 'inherit', shell: process.platform === 'win32' });
 const step = (text) => console.log(`\n▸ ${text}`);
 
 // 1. The web UI ---------------------------------------------------------------------------------------------
 step('Web UI (typecheck + vite build) → dist/web');
-run('npm', ['run', 'build']);
+npm(['run', 'build']);
 
 // 2. The two bundles ----------------------------------------------------------------------------------------
-step('App code → build/desktop-app');
+step(`App code → build/${stageName}`);
 mkdirSync(stage, { recursive: true });
 for (const stale of ['main.cjs', 'server.mjs', 'web', 'assets']) rmSync(join(stage, stale), { recursive: true, force: true });
 
@@ -79,7 +88,7 @@ const stagePackage = `${JSON.stringify(
     name: pkg.name,
     productName: 'MAXResearch',
     version: pkg.version,
-    description: 'MAXResearch: close reading of English research papers on a canvas, on your Mac',
+    description: `MAXResearch: close reading of English research papers on a canvas, on your ${forWindows ? 'computer' : 'Mac'}`,
     author: 'MAXResearch',
     private: true,
     main: 'main.cjs',
@@ -91,7 +100,7 @@ const stagePackage = `${JSON.stringify(
 const stagePackageFile = join(stage, 'package.json');
 const installed = existsSync(join(stage, 'node_modules')) && existsSync(stagePackageFile) && readFileSync(stagePackageFile, 'utf8') === stagePackage;
 if (installed) {
-  console.log(`packages unchanged (${Object.keys(dependencies).length}), keeping build/desktop-app/node_modules`);
+  console.log(`packages unchanged (${Object.keys(dependencies).length}), keeping build/${stageName}/node_modules`);
 } else {
   step(`npm packages of the app (${Object.keys(dependencies).join(', ')})`);
   rmSync(join(stage, 'node_modules'), { recursive: true, force: true });
@@ -99,17 +108,19 @@ if (installed) {
   // Start from the repo's lock file so the packages behind these get the versions the tests ran with.
   cpSync(join(root, 'package-lock.json'), join(stage, 'package-lock.json'));
   // No install scripts: none of these packages needs one (see below for the native module).
-  run('npm', ['install', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], stage);
+  // Were a package to come with a build for each system, take the one for the system the app is for.
+  const system = forWindows ? [`--os=${target.platform}`, `--cpu=${target.arch}`] : [];
+  npm(['install', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund', ...system], stage);
 }
 
-// better-sqlite3 loads prebuilds/<platform>-<arch>.node. Keep this Mac's binary; drop the other platforms' and the
+// better-sqlite3 loads prebuilds/<platform>-<arch>.node. Keep the one of the system the app is for; drop the other platforms' and the
 // SQLite sources the package carries for people who compile it themselves (about 26 MB together).
 const sqlite = join(stage, 'node_modules', 'better-sqlite3');
-const sqliteBinary = `${process.platform}-${process.arch}.node`;
+const sqliteBinary = `${target.platform}-${target.arch}.node`;
 if (!existsSync(join(sqlite, 'prebuilds', sqliteBinary))) {
   throw new Error(
-    `better-sqlite3 has no ready-made binary for this machine (prebuilds/${sqliteBinary}). ` +
-      'Delete build/desktop-app/node_modules and build again; if it is still missing, this version of the package has to be compiled for Electron.',
+    `better-sqlite3 has no ready-made binary for this system (prebuilds/${sqliteBinary}). ` +
+      `Delete build/${stageName}/node_modules and build again; if it is still missing, this version of the package has to be compiled for Electron.`,
   );
 }
 for (const file of readdirSync(join(sqlite, 'prebuilds'))) {
@@ -118,10 +129,10 @@ for (const file of readdirSync(join(sqlite, 'prebuilds'))) {
 for (const unused of ['deps', 'src', 'binding.gyp']) rmSync(join(sqlite, unused), { recursive: true, force: true });
 
 // @napi-rs/canvas loads its binary from a package of its own per platform (@napi-rs/canvas-darwin-arm64…).
-// npm installs only this Mac's; check it is there, or figure images would silently stop being cut out.
-const canvasBinary = join(stage, 'node_modules', '@napi-rs', `canvas-${process.platform}-${process.arch}`);
+// npm installs only the one of the system named above; check it is there, or figure images would silently stop being cut out.
+const canvasBinary = join(stage, 'node_modules', '@napi-rs', `canvas-${target.platform}-${target.arch}${forWindows ? '-msvc' : ''}`);
 if (!existsSync(canvasBinary)) {
-  throw new Error(`@napi-rs/canvas has no binary package for this machine (${canvasBinary}). Delete build/desktop-app/node_modules and build again.`);
+  throw new Error(`@napi-rs/canvas has no binary package for this system (${canvasBinary}). Delete build/${stageName}/node_modules and build again.`);
 }
 
 // 4. Files next to the bundles ------------------------------------------------------------------------------
@@ -130,11 +141,45 @@ mkdirSync(join(stage, 'assets'), { recursive: true });
 cpSync(join(root, 'src', 'web', 'styles', 'smartkit-tokens.css'), join(stage, 'assets', 'smartkit-tokens.css'));
 
 if (!wantApp) {
-  console.log('\nbuild/desktop-app is ready. Add --app or --dmg to package it.');
+  console.log('\nbuild/desktop-app is ready. Add --app or --dmg to package it (--win for Windows).');
   process.exit(0);
 }
 
-// 5. MAXResearch.app (and the .dmg) ------------------------------------------------------------------------------
+// 5. The Windows installer --------------------------------------------------------------------------------------
+const electronVersion = readJson(join(root, 'node_modules', 'electron', 'package.json')).version;
+if (forWindows) {
+  step('MAXResearch for Windows → release/');
+  const { build: pack, Platform, Arch } = await import('electron-builder');
+  await pack({
+    projectDir: root,
+    targets: Platform.WINDOWS.createTarget(['nsis'], Arch.x64),
+    config: {
+      appId: 'com.maxresearch.desktop',
+      productName: 'MAXResearch',
+      electronVersion,
+      directories: { app: `build/${stageName}`, output: 'release', buildResources: 'desktop/resources' },
+      asar: false, // as on the Mac, see below
+      // electron-builder also finds the @napi-rs/canvas of the Mac this is built on, in the repo's own node_modules
+      files: ['**/*', '!**/node_modules/@napi-rs/canvas-darwin-*/**'],
+      npmRebuild: false,
+      electronLanguages: ['zh-CN', 'zh-TW', 'en-US'],
+      win: { icon: 'desktop/resources/icon.png' },
+      nsis: {
+        artifactName: 'MAXResearch-Setup-${version}-${arch}.${ext}',
+        oneClick: false, // the user may choose the folder
+        perMachine: false, // for this user only: no administrator needed
+        allowToChangeInstallationDirectory: true,
+        deleteAppDataOnUninstall: false, // the documents stay
+        differentialPackage: false,
+      },
+      publish: null,
+    },
+  });
+  console.log('\nDone. See release/.');
+  process.exit(0);
+}
+
+// 6. MAXResearch.app (and the .dmg) ------------------------------------------------------------------------------
 if (process.platform !== 'darwin') throw new Error('The Mac app can only be packaged on a Mac.');
 step(wantDmg ? 'MAXResearch.app + .dmg → release/' : 'MAXResearch.app → release/');
 const { build: pack, Platform, Arch } = await import('electron-builder');
@@ -145,7 +190,7 @@ await pack({
   config: {
     appId: 'com.maxresearch.desktop',
     productName: 'MAXResearch',
-    electronVersion: readJson(join(root, 'node_modules', 'electron', 'package.json')).version,
+    electronVersion,
     directories: { app: 'build/desktop-app', output: 'release', buildResources: 'desktop/resources' },
     // Plain files instead of an asar archive: the server reads fonts, wasm and the web UI from disk as it does in dev.
     asar: false,

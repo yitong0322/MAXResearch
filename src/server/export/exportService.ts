@@ -261,6 +261,7 @@ const WIN_BROWSERS = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
 ];
 
 /** CHROME_PATH (set to "none" to disable), else the usual Chrome / Chromium / Edge install paths. */
@@ -274,7 +275,7 @@ export function findLocalChromium(): string | null {
     process.platform === 'darwin'
       ? [...MAC_BROWSERS.map((p) => `/Applications/${p}`), ...MAC_BROWSERS.map((p) => join(homedir(), 'Applications', p))]
       : process.platform === 'win32'
-        ? WIN_BROWSERS
+        ? [...WIN_BROWSERS, join(homedir(), 'AppData', 'Local', 'Google', 'Chrome', 'Application', 'chrome.exe')]
         : LINUX_BROWSERS;
   return candidates.find((p) => existsSync(p)) ?? null;
 }
